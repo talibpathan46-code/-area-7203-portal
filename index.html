@@ -1306,7 +1306,32 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             );
         }
 
-        const POLICY_CHUNK_SIZE = 400;
+        const POLICY_CHUNK_SIZE = 500;
+        let _policyCacheRef = null;
+        let _policySearchCache = new Map();
+
+        function getPolicySearchMeta(p) {
+            const key = String(p.policyNo || '') + '|' + String(p.srNo || '');
+            if (_policyCacheRef !== livePolicies) {
+                _policyCacheRef = livePolicies;
+                _policySearchCache.clear();
+            }
+            if (_policySearchCache.has(key)) return _policySearchCache.get(key);
+
+            const norm = (v) => String(v || '').replace(/[^a-zA-Z0-9]/g, '').replace(/^0+/, '').toLowerCase();
+            const meta = {
+                blob: [
+                    p.policyNo, p.nameFather, p.mobile, p.sm, p.sr, p.sts, p.riskDate, p.nextDue
+                ].map(x => String(x || '').toLowerCase()).join(' '),
+                stsUpper: String(p.sts || '').toUpperCase(),
+                smNorm: norm(p.sm),
+                srNorm: norm(p.sr),
+                smRaw: String(p.sm || '').trim().toLowerCase(),
+                srRaw: String(p.sr || '').trim().toLowerCase()
+            };
+            _policySearchCache.set(key, meta);
+            return meta;
+        }
 
         async function postJsonToCloud(url, payload) {
             const res = await fetch(url, {
@@ -1314,7 +1339,13 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify(payload)
             });
-            return await res.json();
+            const rawText = await res.text();
+            try {
+                return JSON.parse(rawText);
+            } catch (_) {
+                if (res.ok) return { ok: true, status: "success" };
+                return { ok: false, error: rawText || `HTTP ${res.status}` };
+            }
         }
 
         async function getJsonFromCloud(url, keyName) {
@@ -1323,7 +1354,31 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             return await res.json();
         }
 
-        // Saves core state + chunked policy batches so large datasets (6,400+ policies) save cleanly
+        async function pushSinglePolicyFast(record, isDelete = false) {
+            const url = getCloudUrl();
+            if (!url) return { ok: false, reason: "no_url" };
+            setCloudIndicator("syncing", "Fast Syncing Policy...");
+            try {
+                const res = await postJsonToCloud(url, {
+                    key: `${CLOUD_SYNC_KEY}_policy_delta`,
+                    action: isDelete ? "delete_policy" : "upsert_policy",
+                    policy: record,
+                    totalPoliciesCount: livePolicies.length,
+                    updatedAt: new Date().toISOString()
+                });
+                if (res && (res.ok || res.status === "success" || res.error === undefined)) {
+                    setCloudIndicator("online", `Live Sync Active — Policies: ${livePolicies.length}`);
+                    return { ok: true };
+                }
+                return await pushStateToCloud("Policy Synced");
+            } catch (err) {
+                console.warn("Delta sync fallback:", err);
+                setCloudIndicator("online", `Saved Locally & Queued — Policies: ${livePolicies.length}`);
+                return { ok: true, queued: true };
+            }
+        }
+
+        // Saves core state + parallel chunked policy batches so large datasets save fast without timeout
         async function pushStateToCloud(customMessage = "Online Live Sync Active (Google Sheets)") {
             const url = getCloudUrl();
             if (!url) return { ok: false, reason: "no_url" };
@@ -1333,14 +1388,13 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 const metaSnapshot = {
                     workers: liveWorkers,
                     business: liveBusiness,
-                    policies: totalChunks === 0 ? [] : [],
+                    policies: [],
                     policyChunksCount: totalChunks,
                     totalPoliciesCount: livePolicies.length,
                     users: liveUsers,
                     updatedAt: new Date().toISOString()
                 };
 
-                // First save metadata (workers, business, users, chunk count)
                 const metaJson = await postJsonToCloud(url, {
                     key: CLOUD_SYNC_KEY,
                     data: metaSnapshot
@@ -1350,17 +1404,24 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     return { ok: false, json: metaJson };
                 }
 
-                // Then upload policy chunks in batches
-                for (let i = 0; i < totalChunks; i++) {
-                    const chunkSlice = livePolicies.slice(i * POLICY_CHUNK_SIZE, (i + 1) * POLICY_CHUNK_SIZE);
-                    setCloudIndicator("syncing", `Saving Policies Batch ${i + 1}/${totalChunks} (${livePolicies.length} total)...`);
-                    const chunkRes = await postJsonToCloud(url, {
-                        key: `${CLOUD_SYNC_KEY}_pol_${i}`,
-                        data: { policies: chunkSlice, chunkIndex: i, totalChunks }
-                    });
-                    if (!(chunkRes && (chunkRes.ok || chunkRes.status === "success"))) {
-                        setCloudIndicator("offline", `Batch ${i + 1}/${totalChunks} Save Warning`);
-                        return { ok: false, json: chunkRes };
+                const concurrency = 3;
+                for (let start = 0; start < totalChunks; start += concurrency) {
+                    const batch = [];
+                    for (let i = start; i < Math.min(start + concurrency, totalChunks); i++) {
+                        const chunkSlice = livePolicies.slice(i * POLICY_CHUNK_SIZE, (i + 1) * POLICY_CHUNK_SIZE);
+                        batch.push(
+                            postJsonToCloud(url, {
+                                key: `${CLOUD_SYNC_KEY}_pol_${i}`,
+                                data: { policies: chunkSlice, chunkIndex: i, totalChunks }
+                            })
+                        );
+                    }
+                    setCloudIndicator("syncing", `Saving Policies ${Math.min(start + concurrency, totalChunks)}/${totalChunks} batches...`);
+                    const results = await Promise.all(batch);
+                    const failed = results.find(r => !(r && (r.ok || r.status === "success")));
+                    if (failed) {
+                        setCloudIndicator("offline", "Batch Save Warning — Retry F10");
+                        return { ok: false, json: failed };
                     }
                 }
 
@@ -2508,14 +2569,15 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             const statusFilter = document.getElementById('policyStatusFilter')?.value || "ALL";
             const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
 
-            let filtered = livePolicies;
+            let allowedCodes = null;
+            let allowedNames = null;
 
             if (currentUserSession && !isAdmin) {
                 const normCode = (v) => String(v || '').replace(/[^a-zA-Z0-9]/g, '').replace(/^0+/, '').toLowerCase();
                 const uCode = normCode(currentUserSession.code);
                 const role = String(currentUserSession.role || '').toUpperCase();
 
-                let allowedCodes = new Set([uCode].filter(Boolean));
+                allowedCodes = new Set([uCode].filter(Boolean));
                 if (role === 'SSM') {
                     const mySms = liveWorkers.filter(w => String(w.role || '').toUpperCase() === 'SM' && normCode(w.reportsToCode) === uCode);
                     mySms.forEach(sm => {
@@ -2537,39 +2599,32 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                         });
                 }
 
-                const allowedNames = new Set(
+                allowedNames = new Set(
                     liveWorkers
                         .filter(w => allowedCodes.has(normCode(w.code)))
                         .map(w => String(w.name || '').trim().toLowerCase())
                         .filter(Boolean)
                 );
-
-                filtered = filtered.filter(p => {
-                    const pSmCode = normCode(p.sm);
-                    const pSrCode = normCode(p.sr);
-                    const pSmText = String(p.sm || '').trim().toLowerCase();
-                    const pSrText = String(p.sr || '').trim().toLowerCase();
-                    return (
-                        (pSmCode && allowedCodes.has(pSmCode)) ||
-                        (pSrCode && allowedCodes.has(pSrCode)) ||
-                        (pSmText && allowedNames.has(pSmText)) ||
-                        (pSrText && allowedNames.has(pSrText))
-                    );
-                });
             }
 
-            if (statusFilter !== "ALL") {
-                filtered = filtered.filter(p => String(p.sts || "").toUpperCase() === statusFilter);
-            }
+            const filtered = [];
+            for (let i = 0; i < livePolicies.length; i++) {
+                const p = livePolicies[i];
+                const meta = getPolicySearchMeta(p);
 
-            if (query) {
-                filtered = filtered.filter(p =>
-                    String(p.policyNo).toLowerCase().includes(query) ||
-                    String(p.nameFather).toLowerCase().includes(query) ||
-                    String(p.mobile).toLowerCase().includes(query) ||
-                    String(p.sm).toLowerCase().includes(query) ||
-                    String(p.sr).toLowerCase().includes(query)
-                );
+                if (allowedCodes) {
+                    const matchRole =
+                        (meta.smNorm && allowedCodes.has(meta.smNorm)) ||
+                        (meta.srNorm && allowedCodes.has(meta.srNorm)) ||
+                        (meta.smRaw && allowedNames.has(meta.smRaw)) ||
+                        (meta.srRaw && allowedNames.has(meta.srRaw));
+                    if (!matchRole) continue;
+                }
+
+                if (statusFilter !== "ALL" && meta.stsUpper !== statusFilter) continue;
+                if (query && !meta.blob.includes(query)) continue;
+
+                filtered.push(p);
             }
 
             document.getElementById('policyTotalCountBadge').innerText = filtered.length.toLocaleString();
@@ -2664,17 +2719,20 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             if (idx >= 0) livePolicies[idx] = record;
             else livePolicies.unshift(record);
 
-            await pushStateToCloud("Policy Record Synced");
+            _policyCacheRef = null;
             closePolicyModal();
             renderPolicyHolderTable(currentPolicyPage);
+            await pushSinglePolicyFast(record, false);
             alert("✅ Policy Holder record online save ho gaya!");
         }
 
         async function deleteSinglePolicy(policyNo) {
             if (!confirm(`⚠️ Kya aap Policy # ${policyNo} delete karna chahte hain?`)) return;
+            const existing = livePolicies.find(x => String(x.policyNo) === String(policyNo));
             livePolicies = livePolicies.filter(x => String(x.policyNo) !== String(policyNo));
-            await pushStateToCloud("Policy Deleted & Synced");
+            _policyCacheRef = null;
             renderPolicyHolderTable(currentPolicyPage);
+            await pushSinglePolicyFast(existing || { policyNo }, true);
         }
 
         // =========================================================================

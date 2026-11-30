@@ -733,7 +733,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 no-print">
                     <div class="sm:col-span-2 relative">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
-                        <input type="text" id="policySearchInput" oninput="renderPolicyHolderTable(1)" placeholder="Search by Policy #, Name, Father's Name, Mobile #, SM or SR Code..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-slblue-700">
+                        <input type="text" id="policySearchInput" oninput="clearTimeout(window._polSearchT);window._polSearchT=setTimeout(()=>renderPolicyHolderTable(1),120)" placeholder="Search by Policy #, Name, Father's Name, Mobile #, SM or SR Code..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-slblue-700">
                     </div>
                     <div>
                         <select id="policyStatusFilter" onchange="renderPolicyHolderTable(1)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 outline-none">
@@ -1309,22 +1309,52 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
         const POLICY_CHUNK_SIZE = 500;
         const IDB_DB_NAME = "StateLifeArea7203Cache";
         const IDB_STORE_NAME = "snapshots";
+        const LS_META_KEY = "sl_area_7203_fast_meta_v5";
 
         // =========================================================================
-        // INSTANT INDEXEDDB CACHE (0.1s Load for 6,408+ Policies on PC & Mobile)
+        // ULTRA-FAST HYBRID STORAGE:
+        // - localStorage (0ms synchronous) for Workers, Business, Users & Pending Queue
+        // - IndexedDB (non-blocking) for 6,408+ Policies (NEVER overwritten with empty [])
         // =========================================================================
+        function saveMetaToLocalStorage() {
+            try {
+                localStorage.setItem(LS_META_KEY, JSON.stringify({
+                    workers: liveWorkers,
+                    business: liveBusiness,
+                    users: liveUsers,
+                    pendingCloudSync: pendingCloudSync,
+                    pendingChunks: Array.from(pendingChunkIndices),
+                    savedAt: Date.now()
+                }));
+            } catch (e) {}
+        }
+
+        function loadMetaFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(LS_META_KEY);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
+        }
+
         function openCacheDb() {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
                 if (!window.indexedDB) return resolve(null);
-                const req = indexedDB.open(IDB_DB_NAME, 1);
-                req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
-                        db.createObjectStore(IDB_STORE_NAME);
-                    }
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => resolve(null);
+                try {
+                    const req = indexedDB.open(IDB_DB_NAME, 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+                            db.createObjectStore(IDB_STORE_NAME);
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(null);
+                } catch (_) {
+                    resolve(null);
+                }
             });
         }
 
@@ -1343,31 +1373,33 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
         }
 
-        // Fast Search Meta Cache
+        // Fast Search Meta Cache (Zero-Regex Fast Path for Windows 7 & Mobile)
         let _policyCacheRef = null;
-        let _policySearchCache = new Map();
+        let _policySearchCache = [];
 
-        function getPolicySearchMeta(p) {
-            const key = String(p.policyNo || '') + '|' + String(p.srNo || '');
-            if (_policyCacheRef !== livePolicies) {
-                _policyCacheRef = livePolicies;
-                _policySearchCache.clear();
+        function fastNormCode(v) {
+            if (!v) return '';
+            const s = String(v).trim().toLowerCase();
+            let i = 0;
+            while (i < s.length && s[i] === '0') i++;
+            return i > 0 ? s.slice(i) : s;
+        }
+
+        function ensurePolicySearchCache() {
+            if (_policyCacheRef === livePolicies && _policySearchCache.length === livePolicies.length) return;
+            _policyCacheRef = livePolicies;
+            _policySearchCache = new Array(livePolicies.length);
+            for (let i = 0; i < livePolicies.length; i++) {
+                const p = livePolicies[i];
+                _policySearchCache[i] = {
+                    blob: (String(p.policyNo || '') + ' ' + String(p.nameFather || '') + ' ' + String(p.mobile || '') + ' ' + String(p.sm || '') + ' ' + String(p.sr || '') + ' ' + String(p.sts || '')).toLowerCase(),
+                    stsUpper: String(p.sts || '').toUpperCase(),
+                    smNorm: fastNormCode(p.sm),
+                    srNorm: fastNormCode(p.sr),
+                    smRaw: String(p.sm || '').trim().toLowerCase(),
+                    srRaw: String(p.sr || '').trim().toLowerCase()
+                };
             }
-            if (_policySearchCache.has(key)) return _policySearchCache.get(key);
-
-            const norm = (v) => String(v || '').replace(/[^a-zA-Z0-9]/g, '').replace(/^0+/, '').toLowerCase();
-            const meta = {
-                blob: [
-                    p.policyNo, p.nameFather, p.mobile, p.sm, p.sr, p.sts, p.riskDate, p.nextDue
-                ].map(x => String(x || '').toLowerCase()).join(' '),
-                stsUpper: String(p.sts || '').toUpperCase(),
-                smNorm: norm(p.sm),
-                srNorm: norm(p.sr),
-                smRaw: String(p.sm || '').trim().toLowerCase(),
-                srRaw: String(p.sr || '').trim().toLowerCase()
-            };
-            _policySearchCache.set(key, meta);
-            return meta;
         }
 
         async function postJsonToCloud(url, payload) {
@@ -1400,11 +1432,13 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
         let pendingChunkIndices = new Set();
         let bgSyncTimer = null;
 
-        // Save snapshot + pending queue into IndexedDB instantly (0.02s)
-        async function saveSnapshotToLocalCache() {
+        // Save snapshot instantly (0ms localStorage + non-blocking IndexedDB, NEVER wipes policies with [])
+        async function saveSnapshotToLocalCache(allowEmptyPolicies = false) {
+            saveMetaToLocalStorage();
             try {
                 const db = await openCacheDb();
                 if (!db) return;
+                if (livePolicies.length === 0 && !allowEmptyPolicies) return;
                 const tx = db.transaction(IDB_STORE_NAME, "readwrite");
                 tx.objectStore(IDB_STORE_NAME).put({
                     workers: liveWorkers,
@@ -1415,19 +1449,17 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     pendingChunks: Array.from(pendingChunkIndices),
                     cachedAt: Date.now()
                 }, CLOUD_SYNC_KEY);
-            } catch (e) {
-                console.warn("Cache write skipped:", e);
-            }
+            } catch (e) {}
         }
 
         async function flushPendingChangesBeforePull(url) {
             if (!pendingCloudSync && pendingChunkIndices.size === 0) return true;
-            setCloudIndicator("syncing", "Syncing pending local records...");
+            setCloudIndicator("syncing", "Background Sync: Saving to Google Sheet...");
 
             const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
             const indices = Array.from(pendingChunkIndices).filter(i => i >= 0 && i < totalChunks);
 
-            if (indices.length > 0) {
+            if (indices.length > 0 && livePolicies.length > 0) {
                 const results = await Promise.all(indices.map(async (idx) => {
                     const chunkSlice = livePolicies.slice(idx * POLICY_CHUNK_SIZE, (idx + 1) * POLICY_CHUNK_SIZE);
                     try {
@@ -1443,6 +1475,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     return false;
                 }));
                 if (results.includes(false)) return false;
+            } else {
+                pendingChunkIndices.clear();
             }
 
             if (pendingCloudSync) {
@@ -1450,8 +1484,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     workers: liveWorkers,
                     business: liveBusiness,
                     policies: [],
-                    policyChunksCount: totalChunks,
-                    totalPoliciesCount: livePolicies.length,
+                    policyChunksCount: livePolicies.length > 0 ? totalChunks : undefined,
+                    totalPoliciesCount: livePolicies.length > 0 ? livePolicies.length : undefined,
                     users: liveUsers,
                     updatedAt: new Date().toISOString()
                 };
@@ -1480,12 +1514,12 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 if (ok) {
                     setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
                 } else {
-                    setCloudIndicator("offline", `Local Cache Mehfooz (${pendingChunkIndices.size || 1} pending) — Auto-Retry Active`);
+                    setCloudIndicator("offline", `Local Cache Mehfooz (${pendingChunkIndices.size || 1} pending) — Auto-Retry`);
                 }
-            }, 50);
+            }, 30);
         }
 
-        // INSTANT Non-Blocking Policy Save: Saves locally in 0.05s & syncs to Google Sheet in background!
+        // INSTANT Non-Blocking Policy Save (0ms UI response)
         async function pushAffectedPolicyChunksToCloud(affectedIndices = [0], customMessage = "Policy Saved & Synced") {
             const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
             const validIndices = [...new Set(affectedIndices.filter(i => i >= 0 && i < totalChunks))];
@@ -1493,35 +1527,35 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
             validIndices.forEach(i => pendingChunkIndices.add(i));
             pendingCloudSync = true;
-            await saveSnapshotToLocalCache();
+            saveSnapshotToLocalCache();
 
             const url = getCloudUrl();
             if (!url) return { ok: false, reason: "no_url", savedLocally: true };
 
-            setCloudIndicator("syncing", "Saved Locally — Syncing to Google Sheet...");
+            setCloudIndicator("syncing", "Saved Instantly — Syncing to Google Sheet...");
             triggerBackgroundCloudSync(customMessage);
             return { ok: true, background: true, policiesCount: livePolicies.length, savedLocally: true };
         }
 
-        // INSTANT Non-Blocking State Save (Workers, Business, Passwords) + Fast Bulk Import
+        // INSTANT Non-Blocking State Save (0ms UI response for Business, Workers, Passwords)
         async function pushStateToCloud(customMessage = "Online Live Sync Active (Google Sheets)", includePolicies = false) {
             pendingCloudSync = true;
             if (includePolicies) {
                 const totalChunks = Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE);
                 for (let i = 0; i < totalChunks; i++) pendingChunkIndices.add(i);
             }
-            await saveSnapshotToLocalCache();
+            saveSnapshotToLocalCache();
 
             const url = getCloudUrl();
             if (!url) return { ok: false, reason: "no_url", savedLocally: true };
 
             if (!includePolicies) {
-                setCloudIndicator("syncing", "Saved Locally — Syncing to Google Sheet...");
+                setCloudIndicator("syncing", "Saved Instantly — Syncing to Google Sheet...");
                 triggerBackgroundCloudSync(customMessage);
                 return { ok: true, background: true, policiesCount: livePolicies.length, savedLocally: true };
             }
 
-            // Bulk import (Excel/Word) runs parallel batches
+            // Bulk Excel/Word upload
             setCloudIndicator("syncing", "Uploading Bulk Policies to Google Sheet...");
             try {
                 const totalChunks = Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE);
@@ -1540,7 +1574,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     return { ok: false, json: metaJson, savedLocally: true };
                 }
 
-                const concurrency = 6;
+                const concurrency = 4;
                 for (let start = 0; start < totalChunks; start += concurrency) {
                     const batch = [];
                     for (let i = start; i < Math.min(start + concurrency, totalChunks); i++) {
@@ -1566,7 +1600,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
                 return { ok: pendingChunkIndices.size === 0, policiesCount: livePolicies.length, savedLocally: true };
             } catch (err) {
-                console.error("Cloud POST error:", err);
                 setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Save Error");
                 return { ok: false, error: err.toString(), savedLocally: true };
             }
@@ -1579,7 +1612,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             const indices = Array.from({ length: chunkCount }, (_, i) => i);
             let doneCount = 0;
             const results = new Array(chunkCount);
-            const concurrency = 6;
+            const concurrency = 4; // Optimal for Google Apps Script without throttling
 
             async function worker() {
                 while (indices.length > 0) {
@@ -1592,7 +1625,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                         results[i] = [];
                     }
                     doneCount++;
-                    setCloudIndicator("syncing", `Cloud Sync: ${doneCount}/${chunkCount} batches...`);
+                    setCloudIndicator("syncing", `First-Time Policy Cache: ${doneCount}/${chunkCount}...`);
                 }
             }
 
@@ -1615,29 +1648,26 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             if (isSyncInProgress) return;
             isSyncInProgress = true;
 
+            // Always hydrate from IndexedDB cache first if policies aren't in RAM yet
             if (livePolicies.length === 0) {
                 const cached = await loadSnapshotFromLocalCache();
-                if (cached) {
-                    applySnapshotData(cached);
-                    if (cached.pendingCloudSync) pendingCloudSync = true;
-                    if (Array.isArray(cached.pendingChunks)) cached.pendingChunks.forEach(c => pendingChunkIndices.add(c));
+                if (cached && Array.isArray(cached.policies) && cached.policies.length > 0) {
+                    livePolicies = cached.policies;
                     _policyCacheRef = null;
-                    renderActiveView();
-                    if (livePolicies.length > 0) {
-                        setCloudIndicator("online", `Instant Cache Ready — Policies: ${livePolicies.length}`);
-                    }
+                    if (activeTab === 'policyHolders') renderPolicyHolderTable(currentPolicyPage);
+                    setCloudIndicator("online", `Instant Cache Ready — Policies: ${livePolicies.length}`);
                 }
             }
 
             if (!isBackground) {
-                setCloudIndicator("syncing", "Checking Google Sheet...");
+                setCloudIndicator("syncing", "Quick Sync with Google Sheet...");
             }
             try {
                 const flushed = await flushPendingChangesBeforePull(url);
                 if (!flushed && (pendingCloudSync || pendingChunkIndices.size > 0)) {
-                    setCloudIndicator("offline", "Unsynced Local Record Mehfooz — Cloud pull roka gaya");
+                    setCloudIndicator("offline", "Local Record Mehfooz — Auto-Retry Active");
                     if (showAlert) {
-                        alert("⚠️ Aapke local records abhi cloud mein sync nahi ho sake, is liye purane cloud data se overwrite nahi kiya gaya. Record bilkul safe hai!");
+                        alert("⚠️ Aapke local records abhi cloud mein sync ho rahe hain, purane data se overwrite nahi kiya gaya.");
                     }
                     return;
                 }
@@ -1648,6 +1678,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
                 if (json && (json.ok || json.status === "success") && parsed && typeof parsed === "object") {
                     applySnapshotData(parsed);
+                    saveMetaToLocalStorage();
                     renderActiveView();
 
                     const chunkCount = Number(parsed.policyChunksCount || 0);
@@ -1664,11 +1695,11 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                                 renderPolicyHolderTable(currentPolicyPage);
                             }
                         }
-                    } else {
+                    } else if (livePolicies.length > 0) {
                         await saveSnapshotToLocalCache();
                     }
 
-                    setCloudIndicator("online", `Live Sync Ready — Policies: ${livePolicies.length}`);
+                    setCloudIndicator("online", `Live Sync Active — Policies: ${livePolicies.length}`);
                     if (showAlert) {
                         alert(`✅ Live Sync Mukammal! (Policies: ${livePolicies.length})`);
                     }
@@ -1679,9 +1710,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     if (showAlert) alert("ℹ️ Google Sheet abhi khali hai. 'Upload Area 7203 Data to Cloud' dabayein.");
                 }
             } catch (err) {
-                console.error("Cloud GET error:", err);
                 if (liveWorkers.length === 0) loadSeedIntoMemory();
-                setCloudIndicator("offline", livePolicies.length > 0 ? `Offline Cache Active — Policies: ${livePolicies.length}` : "Slow Network — 'Live Sync' dabayein");
+                setCloudIndicator("offline", livePolicies.length > 0 ? `Instant Cache Active — Policies: ${livePolicies.length}` : "Offline Mode");
                 renderActiveView();
                 if (showAlert) alert(`❌ Google Sheet se data load nahi ho saka: ${err.message || err}`);
             } finally {
@@ -2742,39 +2772,40 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             const statusFilter = document.getElementById('policyStatusFilter')?.value || "ALL";
             const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
 
+            ensurePolicySearchCache();
+
             let allowedCodes = null;
             let allowedNames = null;
 
             if (currentUserSession && !isAdmin) {
-                const normCode = (v) => String(v || '').replace(/[^a-zA-Z0-9]/g, '').replace(/^0+/, '').toLowerCase();
-                const uCode = normCode(currentUserSession.code);
+                const uCode = fastNormCode(currentUserSession.code);
                 const role = String(currentUserSession.role || '').toUpperCase();
 
                 allowedCodes = new Set([uCode].filter(Boolean));
                 if (role === 'SSM') {
-                    const mySms = liveWorkers.filter(w => String(w.role || '').toUpperCase() === 'SM' && normCode(w.reportsToCode) === uCode);
+                    const mySms = liveWorkers.filter(w => String(w.role || '').toUpperCase() === 'SM' && fastNormCode(w.reportsToCode) === uCode);
                     mySms.forEach(sm => {
-                        const smCode = normCode(sm.code);
+                        const smCode = fastNormCode(sm.code);
                         if (smCode) allowedCodes.add(smCode);
                         liveWorkers
-                            .filter(w => String(w.role || '').toUpperCase() === 'SR' && normCode(w.reportsToCode) === smCode)
+                            .filter(w => String(w.role || '').toUpperCase() === 'SR' && fastNormCode(w.reportsToCode) === smCode)
                             .forEach(sr => {
-                                const srCode = normCode(sr.code);
+                                const srCode = fastNormCode(sr.code);
                                 if (srCode) allowedCodes.add(srCode);
                             });
                     });
                 } else if (role === 'SM') {
                     liveWorkers
-                        .filter(w => String(w.role || '').toUpperCase() === 'SR' && normCode(w.reportsToCode) === uCode)
+                        .filter(w => String(w.role || '').toUpperCase() === 'SR' && fastNormCode(w.reportsToCode) === uCode)
                         .forEach(sr => {
-                            const srCode = normCode(sr.code);
+                            const srCode = fastNormCode(sr.code);
                             if (srCode) allowedCodes.add(srCode);
                         });
                 }
 
                 allowedNames = new Set(
                     liveWorkers
-                        .filter(w => allowedCodes.has(normCode(w.code)))
+                        .filter(w => allowedCodes.has(fastNormCode(w.code)))
                         .map(w => String(w.name || '').trim().toLowerCase())
                         .filter(Boolean)
                 );
@@ -2783,7 +2814,7 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             const filtered = [];
             for (let i = 0; i < livePolicies.length; i++) {
                 const p = livePolicies[i];
-                const meta = getPolicySearchMeta(p);
+                const meta = _policySearchCache[i];
 
                 if (allowedCodes) {
                     const matchRole =
@@ -2973,13 +3004,33 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             }
         }, 25000);
 
-        // Fast Non-Blocking Boot
-        window.addEventListener('DOMContentLoaded', () => {
-            loadSeedIntoMemory();
+        // 0ms Instant Boot from Local Cache + Background Cloud Sync
+        window.addEventListener('DOMContentLoaded', async () => {
+            const localMeta = loadMetaFromLocalStorage();
+            if (localMeta && Array.isArray(localMeta.workers) && localMeta.workers.length > 0) {
+                liveWorkers = localMeta.workers;
+                liveBusiness = Array.isArray(localMeta.business) ? localMeta.business : [];
+                liveUsers = Array.isArray(localMeta.users) ? localMeta.users : [];
+                if (localMeta.pendingCloudSync) pendingCloudSync = true;
+                if (Array.isArray(localMeta.pendingChunks)) localMeta.pendingChunks.forEach(c => pendingChunkIndices.add(c));
+            } else {
+                loadSeedIntoMemory();
+            }
             renderActiveView();
+
+            // Pre-load 6,408+ policies from IndexedDB immediately in background
+            loadSnapshotFromLocalCache().then(cached => {
+                if (cached && Array.isArray(cached.policies) && cached.policies.length > 0 && livePolicies.length === 0) {
+                    livePolicies = cached.policies;
+                    _policyCacheRef = null;
+                    if (activeTab === 'policyHolders') renderPolicyHolderTable(currentPolicyPage);
+                    setCloudIndicator("online", `Instant Cache Ready — Policies: ${livePolicies.length}`);
+                }
+            });
+
             if (DEFAULT_CLOUD_API_URL && !DEFAULT_CLOUD_API_URL.includes("YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN")) {
                 document.getElementById('cloudWebAppUrlInput').value = DEFAULT_CLOUD_API_URL;
-                setTimeout(() => syncFromCloud(false, true), 50);
+                setTimeout(() => syncFromCloud(false, true), 20);
             } else {
                 setCloudIndicator("offline", "Ready — DEFAULT_CLOUD_API_URL ya Tab 07 mein Web App URL paste karein");
             }

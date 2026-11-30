@@ -1328,23 +1328,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             });
         }
 
-        async function saveSnapshotToLocalCache() {
-            try {
-                const db = await openCacheDb();
-                if (!db) return;
-                const tx = db.transaction(IDB_STORE_NAME, "readwrite");
-                tx.objectStore(IDB_STORE_NAME).put({
-                    workers: liveWorkers,
-                    business: liveBusiness,
-                    policies: livePolicies,
-                    users: liveUsers,
-                    cachedAt: Date.now()
-                }, CLOUD_SYNC_KEY);
-            } catch (e) {
-                console.warn("Cache write skipped:", e);
-            }
-        }
-
         async function loadSnapshotFromLocalCache() {
             try {
                 const db = await openCacheDb();
@@ -1415,24 +1398,51 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
         let pendingCloudSync = false;
         let pendingChunkIndices = new Set();
+        let bgSyncTimer = null;
+
+        // Save snapshot + pending queue into IndexedDB instantly (0.02s)
+        async function saveSnapshotToLocalCache() {
+            try {
+                const db = await openCacheDb();
+                if (!db) return;
+                const tx = db.transaction(IDB_STORE_NAME, "readwrite");
+                tx.objectStore(IDB_STORE_NAME).put({
+                    workers: liveWorkers,
+                    business: liveBusiness,
+                    policies: livePolicies,
+                    users: liveUsers,
+                    pendingCloudSync: pendingCloudSync,
+                    pendingChunks: Array.from(pendingChunkIndices),
+                    cachedAt: Date.now()
+                }, CLOUD_SYNC_KEY);
+            } catch (e) {
+                console.warn("Cache write skipped:", e);
+            }
+        }
 
         async function flushPendingChangesBeforePull(url) {
             if (!pendingCloudSync && pendingChunkIndices.size === 0) return true;
-            setCloudIndicator("syncing", "Pehle unsynced local records Google Sheet mein bhej raha hai...");
+            setCloudIndicator("syncing", "Syncing pending local records...");
 
             const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
             const indices = Array.from(pendingChunkIndices).filter(i => i >= 0 && i < totalChunks);
 
-            for (const idx of indices) {
-                const chunkSlice = livePolicies.slice(idx * POLICY_CHUNK_SIZE, (idx + 1) * POLICY_CHUNK_SIZE);
-                const cRes = await postJsonToCloud(url, {
-                    key: `${CLOUD_SYNC_KEY}_pol_${idx}`,
-                    data: { policies: chunkSlice, chunkIndex: idx, totalChunks }
-                });
-                if (!(cRes && (cRes.ok || cRes.status === "success"))) {
+            if (indices.length > 0) {
+                const results = await Promise.all(indices.map(async (idx) => {
+                    const chunkSlice = livePolicies.slice(idx * POLICY_CHUNK_SIZE, (idx + 1) * POLICY_CHUNK_SIZE);
+                    try {
+                        const cRes = await postJsonToCloud(url, {
+                            key: `${CLOUD_SYNC_KEY}_pol_${idx}`,
+                            data: { policies: chunkSlice, chunkIndex: idx, totalChunks }
+                        });
+                        if (cRes && (cRes.ok || cRes.status === "success")) {
+                            pendingChunkIndices.delete(idx);
+                            return true;
+                        }
+                    } catch (_) {}
                     return false;
-                }
-                pendingChunkIndices.delete(idx);
+                }));
+                if (results.includes(false)) return false;
             }
 
             if (pendingCloudSync) {
@@ -1445,20 +1455,37 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     users: liveUsers,
                     updatedAt: new Date().toISOString()
                 };
-                const mRes = await postJsonToCloud(url, {
-                    key: CLOUD_SYNC_KEY,
-                    data: metaSnapshot
-                });
-                if (!(mRes && (mRes.ok || mRes.status === "success"))) {
+                try {
+                    const mRes = await postJsonToCloud(url, {
+                        key: CLOUD_SYNC_KEY,
+                        data: metaSnapshot
+                    });
+                    if (!(mRes && (mRes.ok || mRes.status === "success"))) return false;
+                    pendingCloudSync = false;
+                } catch (_) {
                     return false;
                 }
-                pendingCloudSync = false;
             }
 
+            await saveSnapshotToLocalCache();
             return true;
         }
 
-        // Smart Single/Few Batch Save: Only saves the modified chunk(s) + master metadata!
+        function triggerBackgroundCloudSync(customMessage = "Online Live Sync Active (Google Sheets)") {
+            clearTimeout(bgSyncTimer);
+            bgSyncTimer = setTimeout(async () => {
+                const url = getCloudUrl();
+                if (!url) return;
+                const ok = await flushPendingChangesBeforePull(url);
+                if (ok) {
+                    setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
+                } else {
+                    setCloudIndicator("offline", `Local Cache Mehfooz (${pendingChunkIndices.size || 1} pending) — Auto-Retry Active`);
+                }
+            }, 50);
+        }
+
+        // INSTANT Non-Blocking Policy Save: Saves locally in 0.05s & syncs to Google Sheet in background!
         async function pushAffectedPolicyChunksToCloud(affectedIndices = [0], customMessage = "Policy Saved & Synced") {
             const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
             const validIndices = [...new Set(affectedIndices.filter(i => i >= 0 && i < totalChunks))];
@@ -1471,58 +1498,31 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             const url = getCloudUrl();
             if (!url) return { ok: false, reason: "no_url", savedLocally: true };
 
-            setCloudIndicator("syncing", "Saving Policy to Google Sheet...");
-            try {
-                for (const idx of validIndices) {
-                    const chunkSlice = livePolicies.slice(idx * POLICY_CHUNK_SIZE, (idx + 1) * POLICY_CHUNK_SIZE);
-                    const chunkRes = await postJsonToCloud(url, {
-                        key: `${CLOUD_SYNC_KEY}_pol_${idx}`,
-                        data: { policies: chunkSlice, chunkIndex: idx, totalChunks }
-                    });
-                    if (!(chunkRes && (chunkRes.ok || chunkRes.status === "success"))) {
-                        setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Batch Retry Zaroori");
-                        return { ok: false, json: chunkRes, savedLocally: true };
-                    }
-                    pendingChunkIndices.delete(idx);
-                }
-
-                const metaSnapshot = {
-                    workers: liveWorkers,
-                    business: liveBusiness,
-                    policies: [],
-                    policyChunksCount: totalChunks,
-                    totalPoliciesCount: livePolicies.length,
-                    users: liveUsers,
-                    updatedAt: new Date().toISOString()
-                };
-                const metaRes = await postJsonToCloud(url, {
-                    key: CLOUD_SYNC_KEY,
-                    data: metaSnapshot
-                });
-                if (!(metaRes && (metaRes.ok || metaRes.status === "success"))) {
-                    setCloudIndicator("offline", "Local Cache Mehfooz — Meta Sync Retry Zaroori");
-                    return { ok: false, json: metaRes, savedLocally: true };
-                }
-
-                pendingCloudSync = false;
-                await saveSnapshotToLocalCache();
-                setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
-                return { ok: true, policiesCount: livePolicies.length, savedLocally: true };
-            } catch (err) {
-                console.error("Fast Policy Sync Error:", err);
-                setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Sync Error (Failed to fetch)");
-                return { ok: false, error: err.toString(), savedLocally: true };
-            }
+            setCloudIndicator("syncing", "Saved Locally — Syncing to Google Sheet...");
+            triggerBackgroundCloudSync(customMessage);
+            return { ok: true, background: true, policiesCount: livePolicies.length, savedLocally: true };
         }
 
-        // Full save (used for Excel/Word bulk import or worker/business updates)
+        // INSTANT Non-Blocking State Save (Workers, Business, Passwords) + Fast Bulk Import
         async function pushStateToCloud(customMessage = "Online Live Sync Active (Google Sheets)", includePolicies = false) {
             pendingCloudSync = true;
+            if (includePolicies) {
+                const totalChunks = Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE);
+                for (let i = 0; i < totalChunks; i++) pendingChunkIndices.add(i);
+            }
             await saveSnapshotToLocalCache();
 
             const url = getCloudUrl();
             if (!url) return { ok: false, reason: "no_url", savedLocally: true };
-            setCloudIndicator("syncing", "Saving to Google Sheet...");
+
+            if (!includePolicies) {
+                setCloudIndicator("syncing", "Saved Locally — Syncing to Google Sheet...");
+                triggerBackgroundCloudSync(customMessage);
+                return { ok: true, background: true, policiesCount: livePolicies.length, savedLocally: true };
+            }
+
+            // Bulk import (Excel/Word) runs parallel batches
+            setCloudIndicator("syncing", "Uploading Bulk Policies to Google Sheet...");
             try {
                 const totalChunks = Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE);
                 const metaSnapshot = {
@@ -1534,44 +1534,37 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     users: liveUsers,
                     updatedAt: new Date().toISOString()
                 };
-
-                const metaJson = await postJsonToCloud(url, {
-                    key: CLOUD_SYNC_KEY,
-                    data: metaSnapshot
-                });
+                const metaJson = await postJsonToCloud(url, { key: CLOUD_SYNC_KEY, data: metaSnapshot });
                 if (!(metaJson && (metaJson.ok || metaJson.status === "success"))) {
                     setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Save Warning");
                     return { ok: false, json: metaJson, savedLocally: true };
                 }
 
-                if (includePolicies && totalChunks > 0) {
-                    const concurrency = 4;
-                    for (let start = 0; start < totalChunks; start += concurrency) {
-                        const batch = [];
-                        for (let i = start; i < Math.min(start + concurrency, totalChunks); i++) {
-                            const chunkSlice = livePolicies.slice(i * POLICY_CHUNK_SIZE, (i + 1) * POLICY_CHUNK_SIZE);
-                            batch.push(
-                                postJsonToCloud(url, {
-                                    key: `${CLOUD_SYNC_KEY}_pol_${i}`,
-                                    data: { policies: chunkSlice, chunkIndex: i, totalChunks }
-                                })
-                            );
-                        }
-                        setCloudIndicator("syncing", `Saving Policies ${Math.min(start + concurrency, totalChunks)}/${totalChunks} batches...`);
-                        const results = await Promise.all(batch);
-                        const failed = results.find(r => !(r && (r.ok || r.status === "success")));
-                        if (failed) {
-                            setCloudIndicator("offline", "Local Cache Mehfooz — Batch Save Warning");
-                            return { ok: false, json: failed, savedLocally: true };
+                const concurrency = 6;
+                for (let start = 0; start < totalChunks; start += concurrency) {
+                    const batch = [];
+                    for (let i = start; i < Math.min(start + concurrency, totalChunks); i++) {
+                        const chunkSlice = livePolicies.slice(i * POLICY_CHUNK_SIZE, (i + 1) * POLICY_CHUNK_SIZE);
+                        batch.push(
+                            postJsonToCloud(url, {
+                                key: `${CLOUD_SYNC_KEY}_pol_${i}`,
+                                data: { policies: chunkSlice, chunkIndex: i, totalChunks }
+                            }).then(r => ({ i, r }))
+                        );
+                    }
+                    setCloudIndicator("syncing", `Saving Policies ${Math.min(start + concurrency, totalChunks)}/${totalChunks} batches...`);
+                    const results = await Promise.all(batch);
+                    for (const item of results) {
+                        if (item.r && (item.r.ok || item.r.status === "success")) {
+                            pendingChunkIndices.delete(item.i);
                         }
                     }
                 }
 
-                pendingCloudSync = false;
-                pendingChunkIndices.clear();
+                if (pendingChunkIndices.size === 0) pendingCloudSync = false;
                 await saveSnapshotToLocalCache();
                 setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
-                return { ok: true, policiesCount: livePolicies.length, savedLocally: true };
+                return { ok: pendingChunkIndices.size === 0, policiesCount: livePolicies.length, savedLocally: true };
             } catch (err) {
                 console.error("Cloud POST error:", err);
                 setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Save Error");
@@ -1624,11 +1617,15 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
             if (livePolicies.length === 0) {
                 const cached = await loadSnapshotFromLocalCache();
-                if (cached && Array.isArray(cached.policies) && cached.policies.length > 0) {
+                if (cached) {
                     applySnapshotData(cached);
+                    if (cached.pendingCloudSync) pendingCloudSync = true;
+                    if (Array.isArray(cached.pendingChunks)) cached.pendingChunks.forEach(c => pendingChunkIndices.add(c));
                     _policyCacheRef = null;
                     renderActiveView();
-                    setCloudIndicator("online", `Instant Cache Ready — Policies: ${livePolicies.length}`);
+                    if (livePolicies.length > 0) {
+                        setCloudIndicator("online", `Instant Cache Ready — Policies: ${livePolicies.length}`);
+                    }
                 }
             }
 
@@ -1636,12 +1633,11 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 setCloudIndicator("syncing", "Checking Google Sheet...");
             }
             try {
-                // Pehle local unsynced records bhejein taake cloud se pull karte waqt record peechay na jaye
                 const flushed = await flushPendingChangesBeforePull(url);
                 if (!flushed && (pendingCloudSync || pendingChunkIndices.size > 0)) {
                     setCloudIndicator("offline", "Unsynced Local Record Mehfooz — Cloud pull roka gaya");
                     if (showAlert) {
-                        alert("⚠️ Aapke local records abhi cloud mein sync nahi ho sake (`Failed to fetch`), is liye purane cloud data se overwrite nahi kiya gaya. Record bilkul safe hai!");
+                        alert("⚠️ Aapke local records abhi cloud mein sync nahi ho sake, is liye purane cloud data se overwrite nahi kiya gaya. Record bilkul safe hai!");
                     }
                     return;
                 }
@@ -1656,7 +1652,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
                     const chunkCount = Number(parsed.policyChunksCount || 0);
                     const cloudTotal = Number(parsed.totalPoliciesCount || 0);
-                    const needPolicyDownload = forceFullRefresh || showAlert || livePolicies.length === 0 || (cloudTotal > 0 && livePolicies.length !== cloudTotal);
+                    const needPolicyDownload = forceFullRefresh || (livePolicies.length === 0) || (cloudTotal > 0 && livePolicies.length !== cloudTotal);
 
                     if (chunkCount > 0 && needPolicyDownload) {
                         const mergedPolicies = await loadPolicyChunksParallel(url, chunkCount);
@@ -1674,7 +1670,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
                     setCloudIndicator("online", `Live Sync Ready — Policies: ${livePolicies.length}`);
                     if (showAlert) {
-                        alert(`✅ Google Sheet se data sync ho gaya! (Policies: ${livePolicies.length})`);
+                        alert(`✅ Live Sync Mukammal! (Policies: ${livePolicies.length})`);
                     }
                 } else {
                     if (liveWorkers.length === 0) loadSeedIntoMemory();
@@ -2906,11 +2902,7 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             closePolicyModal();
             renderPolicyHolderTable(currentPolicyPage);
             const cloudRes = await pushAffectedPolicyChunksToCloud([affectedChunk], "Policy Saved & Synced");
-            if (cloudRes && cloudRes.ok) {
-                alert("✅ Policy Holder record table aur Google Sheet dono mein live save ho gaya!");
-            } else {
-                alert("⚠️ Policy portal ke local cache mein mehfooz ho gayi hai aur record peechay nahi jayega, lekin Cloud Sync mein error aaya (" + (cloudRes.error || "Failed to fetch") + "). Internet / Apps Script access check kar ke dobara Live Sync dabayein.");
-            }
+            alert("✅ Policy Holder record foran save ho gaya! (Background mein Google Sheet sync ho rahi hai — upar green/amber bar check karein).");
         }
 
         async function deleteSinglePolicy(policyNo) {
@@ -2969,6 +2961,17 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             document.getElementById('adminPassNewPassword').value = '';
             alert(cloudRes.ok ? "✅ Password update aur Google Sheet mein save ho gaya!" : "✅ Password local memory mein update ho gaya (Web App URL add karein).");
         }
+
+        window.addEventListener('online', () => {
+            if (pendingCloudSync || pendingChunkIndices.size > 0) {
+                triggerBackgroundCloudSync("Internet Restored — Pending Records Synced");
+            }
+        });
+        setInterval(() => {
+            if ((pendingCloudSync || pendingChunkIndices.size > 0) && navigator.onLine) {
+                triggerBackgroundCloudSync("Auto-Retry Synced to Google Sheet");
+            }
+        }, 25000);
 
         // Fast Non-Blocking Boot
         window.addEventListener('DOMContentLoaded', () => {

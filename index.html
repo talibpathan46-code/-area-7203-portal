@@ -36,63 +36,59 @@
         ::-webkit-scrollbar-track { background: #e2e8f0; }
         ::-webkit-scrollbar-thumb { background: #003875; border-radius: 4px; }
 
-        /* CRYSTAL GLASSMORPHISM BUTTONS & PANELS */
+        /* LIGHTWEIGHT CRYSTAL BUTTONS & PANELS (NO HEAVY BLUR LAG ON OLDER PCs) */
         .crystal-btn {
             position: relative;
             overflow: hidden;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.45);
-            box-shadow: 0 4px 15px rgba(0, 40, 85, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.65);
-            transition: all 0.22s ease;
+            box-shadow: 0 3px 10px rgba(0, 40, 85, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
         }
         .crystal-btn::after {
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; height: 48%;
-            background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.03) 100%);
+            background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.03) 100%);
             pointer-events: none;
         }
         .crystal-btn:hover {
             transform: translateY(-1px);
-            box-shadow: 0 7px 20px rgba(0, 40, 85, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.85);
-            filter: brightness(1.06);
+            box-shadow: 0 6px 16px rgba(0, 40, 85, 0.24), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+            filter: brightness(1.05);
         }
         .crystal-btn:active {
             transform: translateY(0px);
         }
         .crystal-blue {
-            background: linear-gradient(135deg, rgba(0, 82, 165, 0.92) 0%, rgba(0, 40, 85, 0.96) 100%);
+            background: linear-gradient(135deg, rgba(0, 82, 165, 0.94) 0%, rgba(0, 40, 85, 0.98) 100%);
             color: #ffffff;
         }
         .crystal-emerald {
-            background: linear-gradient(135deg, rgba(5, 150, 105, 0.92) 0%, rgba(4, 108, 78, 0.96) 100%);
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.94) 0%, rgba(4, 108, 78, 0.98) 100%);
             color: #ffffff;
         }
         .crystal-gold {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.95) 0%, rgba(180, 138, 24, 0.98) 100%);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.96) 0%, rgba(180, 138, 24, 0.99) 100%);
             color: #001a3a;
         }
         .crystal-red {
-            background: linear-gradient(135deg, rgba(220, 38, 38, 0.92) 0%, rgba(153, 27, 27, 0.96) 100%);
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.94) 0%, rgba(153, 27, 27, 0.98) 100%);
             color: #ffffff;
         }
         .crystal-purple {
-            background: linear-gradient(135deg, rgba(109, 40, 217, 0.92) 0%, rgba(76, 29, 149, 0.96) 100%);
+            background: linear-gradient(135deg, rgba(109, 40, 217, 0.94) 0%, rgba(76, 29, 149, 0.98) 100%);
             color: #ffffff;
         }
         .crystal-glass-light {
-            background: rgba(255, 255, 255, 0.78);
-            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.92);
             border: 1px solid rgba(0, 56, 117, 0.18);
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255,255,255,0.9);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255,255,255,0.9);
             color: #002855;
         }
         .crystal-card {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 8px 30px rgba(0, 32, 74, 0.08);
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(203, 213, 225, 0.85);
+            box-shadow: 0 4px 16px rgba(0, 32, 74, 0.06);
         }
 
         /* A4 PDF PRINT STYLING */
@@ -139,7 +135,7 @@
     <!-- LIVE CLOUD SYNC STATUS BAR -->
     <div id="syncBanner" class="bg-slblue-950 text-white text-[11px] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print border-b border-slblue-800">
         <div class="flex items-center space-x-2">
-            <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
             <span id="cloudStatusText" class="font-semibold">Cloud Status: Ready</span>
         </div>
         <div class="flex items-center space-x-3 text-[10px] text-blue-200">
@@ -280,7 +276,7 @@
     </header>
 
     <!-- CRYSTAL NAVIGATION TABS -->
-    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm sticky top-0 z-30 no-print">
+    <nav class="bg-white/95 border-b border-slate-200 shadow-sm sticky top-0 z-30 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 py-2">
             <div class="flex flex-wrap gap-1.5" id="navTabsContainer">
                 <button onclick="switchMainTab('areaHierarchy')" id="btn-tab-areaHierarchy" class="admin-only crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
@@ -346,7 +342,7 @@
                         <p class="text-[11px] font-bold uppercase text-slate-500">AM Area For The Month</p>
                         <h3 id="statMonthFyp" class="text-xl font-black text-slblue-800 mt-1">Rs. 0</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-blue flex items-center justify-center">
+                    <div class="w-11 h-11 rounded-2xl crystal-blue flex items-center justify-center text-white">
                         <i class="fa-solid fa-sack-dollar"></i>
                     </div>
                 </div>
@@ -359,7 +355,7 @@
                         <p class="text-[11px] font-bold uppercase text-slate-500">AM Area Up To Year (YTD)</p>
                         <h3 id="statYtdFyp" class="text-xl font-black text-emerald-700 mt-1">Rs. 0</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-emerald flex items-center justify-center">
+                    <div class="w-11 h-11 rounded-2xl crystal-emerald flex items-center justify-center text-white">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                 </div>
@@ -372,7 +368,7 @@
                         <p class="text-[11px] font-bold uppercase text-slate-500">Area 7203 Hierarchy</p>
                         <h3 id="statCadreCounts" class="text-lg font-black text-purple-800 mt-1">0 SSM | 0 SM</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-purple flex items-center justify-center">
+                    <div class="w-11 h-11 rounded-2xl crystal-purple flex items-center justify-center text-white">
                         <i class="fa-solid fa-sitemap"></i>
                     </div>
                 </div>
@@ -733,7 +729,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 no-print">
                     <div class="sm:col-span-2 relative">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
-                        <input type="text" id="policySearchInput" oninput="clearTimeout(window._polSearchT);window._polSearchT=setTimeout(()=>renderPolicyHolderTable(1),120)" placeholder="Search by Policy #, Name, Father's Name, Mobile #, SM or SR Code..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-slblue-700">
+                        <input type="text" id="policySearchInput" oninput="renderPolicyHolderTable(1)" placeholder="Search by Policy #, Name, Father's Name, Mobile #, SM or SR Code..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-slblue-700">
                     </div>
                     <div>
                         <select id="policyStatusFilter" onchange="renderPolicyHolderTable(1)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 outline-none">
@@ -848,7 +844,7 @@
     </main>
 
     <!-- COMPLETE WORKER EDIT MODAL -->
-    <div id="editModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="editModal" class="fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border-t-4 border-slblue-700">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 class="font-black text-slblue-950 text-sm uppercase" id="editModalTitle">Complete Edit Form</h3>
@@ -945,7 +941,7 @@
     </div>
 
     <!-- SINGLE POLICY ADD / EDIT MODAL -->
-    <div id="policyModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="policyModal" class="fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 border-t-4 border-slgold max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 class="font-black text-slblue-950 text-sm uppercase" id="policyModalTitle">Policy Holder Record Form</h3>
@@ -1012,7 +1008,7 @@
     </div>
 
     <!-- CLOUD URL QUICK MODAL -->
-    <div id="cloudConfigModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="cloudConfigModal" class="fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-black text-sm text-slblue-950 uppercase">Google Sheets Cloud URL</h3>
@@ -1026,20 +1022,14 @@
 
     <!-- CORE APPLICATION SCRIPT -->
     <script>
-        // =========================================================================
-        // 1. GOOGLE APPS SCRIPT CLOUD ENDPOINT (PASTE YOUR /exec URL BELOW)
-        // =========================================================================
         const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbxtp69sbxaeoLoGPmIy7MPdRtFTMqk0mAMFVnbblbUrvY5HR2uvSNhsrvKSBRHyPO75/exec";
-const CLOUD_SYNC_KEY = "area_7203_master_state";
+        const CLOUD_SYNC_KEY = "area_7203_master_state";
         function getCloudUrl() {
             const raw = (document.getElementById('cloudWebAppUrlInput')?.value || DEFAULT_CLOUD_API_URL || "").trim();
             if (!raw || raw.includes("YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN")) return "";
             return raw;
         }
 
-        // =========================================================================
-        // 2. INITIAL AREA 7203 HIERARCHY SEED DATA
-        // =========================================================================
         const INITIAL_AREA_7203_SEED = [
             {
                 code: "0272033", name: "MUHAMMAD AKRAM AWAN", role: "SSM", reportsToCode: "7203", reportsToName: "AREA MANAGER 7203",
@@ -1215,9 +1205,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
         ];
 
-        // =========================================================================
-        // 3. LIVE STATE & GOOGLE SHEET JSON SYNC (doGet / doPost)
-        // =========================================================================
         let liveWorkers = [];
         let liveBusiness = [];
         let livePolicies = [];
@@ -1252,16 +1239,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     });
                 });
             });
-        }
-
-        function buildMasterSnapshot() {
-            return {
-                workers: liveWorkers,
-                business: liveBusiness,
-                policies: livePolicies,
-                users: liveUsers,
-                updatedAt: new Date().toISOString()
-            };
         }
 
         function parseSnapshotPayload(raw) {
@@ -1302,60 +1279,42 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             label.innerText = text;
             dot.className = "w-2.5 h-2.5 rounded-full " + (
                 state === "online" ? "bg-emerald-400" :
-                state === "syncing" ? "bg-amber-400 animate-ping" : "bg-sky-400"
+                state === "syncing" ? "bg-amber-400" : "bg-sky-400"
             );
         }
 
         const POLICY_CHUNK_SIZE = 500;
         const IDB_DB_NAME = "StateLifeArea7203Cache";
         const IDB_STORE_NAME = "snapshots";
-        const LS_META_KEY = "sl_area_7203_fast_meta_v5";
-
-        // =========================================================================
-        // ULTRA-FAST HYBRID STORAGE:
-        // - localStorage (0ms synchronous) for Workers, Business, Users & Pending Queue
-        // - IndexedDB (non-blocking) for 6,408+ Policies (NEVER overwritten with empty [])
-        // =========================================================================
-        function saveMetaToLocalStorage() {
-            try {
-                localStorage.setItem(LS_META_KEY, JSON.stringify({
-                    workers: liveWorkers,
-                    business: liveBusiness,
-                    users: liveUsers,
-                    pendingCloudSync: pendingCloudSync,
-                    pendingChunks: Array.from(pendingChunkIndices),
-                    savedAt: Date.now()
-                }));
-            } catch (e) {}
-        }
-
-        function loadMetaFromLocalStorage() {
-            try {
-                const raw = localStorage.getItem(LS_META_KEY);
-                if (!raw) return null;
-                return JSON.parse(raw);
-            } catch (e) {
-                return null;
-            }
-        }
 
         function openCacheDb() {
             return new Promise((resolve) => {
                 if (!window.indexedDB) return resolve(null);
-                try {
-                    const req = indexedDB.open(IDB_DB_NAME, 1);
-                    req.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
-                            db.createObjectStore(IDB_STORE_NAME);
-                        }
-                    };
-                    req.onsuccess = () => resolve(req.result);
-                    req.onerror = () => resolve(null);
-                } catch (_) {
-                    resolve(null);
-                }
+                const req = indexedDB.open(IDB_DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+                        db.createObjectStore(IDB_STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
             });
+        }
+
+        async function saveSnapshotToLocalCache() {
+            try {
+                const db = await openCacheDb();
+                if (!db) return;
+                const tx = db.transaction(IDB_STORE_NAME, "readwrite");
+                tx.objectStore(IDB_STORE_NAME).put({
+                    workers: liveWorkers,
+                    business: liveBusiness,
+                    policies: livePolicies,
+                    users: liveUsers,
+                    cachedAt: Date.now()
+                }, CLOUD_SYNC_KEY);
+            } catch (e) {}
         }
 
         async function loadSnapshotFromLocalCache() {
@@ -1373,190 +1332,137 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
         }
 
-        // Fast Search Meta Cache (Zero-Regex Fast Path for Windows 7 & Mobile)
         let _policyCacheRef = null;
-        let _policySearchCache = [];
+        let _policySearchCache = new Map();
 
-        function fastNormCode(v) {
-            if (!v) return '';
-            const s = String(v).trim().toLowerCase();
-            let i = 0;
-            while (i < s.length && s[i] === '0') i++;
-            return i > 0 ? s.slice(i) : s;
-        }
-
-        function ensurePolicySearchCache() {
-            if (_policyCacheRef === livePolicies && _policySearchCache.length === livePolicies.length) return;
-            _policyCacheRef = livePolicies;
-            _policySearchCache = new Array(livePolicies.length);
-            for (let i = 0; i < livePolicies.length; i++) {
-                const p = livePolicies[i];
-                _policySearchCache[i] = {
-                    blob: (String(p.policyNo || '') + ' ' + String(p.nameFather || '') + ' ' + String(p.mobile || '') + ' ' + String(p.sm || '') + ' ' + String(p.sr || '') + ' ' + String(p.sts || '')).toLowerCase(),
-                    stsUpper: String(p.sts || '').toUpperCase(),
-                    smNorm: fastNormCode(p.sm),
-                    srNorm: fastNormCode(p.sr),
-                    smRaw: String(p.sm || '').trim().toLowerCase(),
-                    srRaw: String(p.sr || '').trim().toLowerCase()
-                };
+        function getPolicySearchMeta(p) {
+            const key = String(p.policyNo || '') + '|' + String(p.srNo || '');
+            if (_policyCacheRef !== livePolicies) {
+                _policyCacheRef = livePolicies;
+                _policySearchCache.clear();
             }
+            if (_policySearchCache.has(key)) return _policySearchCache.get(key);
+
+            const norm = (v) => String(v || '').replace(/[^a-zA-Z0-9]/g, '').replace(/^0+/, '').toLowerCase();
+            const meta = {
+                blob: [
+                    p.policyNo, p.nameFather, p.mobile, p.sm, p.sr, p.sts, p.riskDate, p.nextDue
+                ].map(x => String(x || '').toLowerCase()).join(' '),
+                stsUpper: String(p.sts || '').toUpperCase(),
+                smNorm: norm(p.sm),
+                srNorm: norm(p.sr),
+                smRaw: String(p.sm || '').trim().toLowerCase(),
+                srRaw: String(p.sr || '').trim().toLowerCase()
+            };
+            _policySearchCache.set(key, meta);
+            return meta;
         }
 
         async function postJsonToCloud(url, payload) {
-            const res = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify(payload)
-            });
-            const rawText = await res.text();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
             try {
-                return JSON.parse(rawText);
-            } catch (_) {
-                if (res.ok) return { ok: true, status: "success" };
-                return { ok: false, error: rawText || `HTTP ${res.status}` };
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+                const rawText = await res.text();
+                try {
+                    const parsed = JSON.parse(rawText);
+                    if (parsed && typeof parsed === "object" && parsed.ok === undefined && (parsed.status === "success" || parsed.result === "success")) {
+                        parsed.ok = true;
+                    }
+                    return parsed;
+                } catch (_) {
+                    if (res.ok) return { ok: true, status: "success" };
+                    return { ok: false, error: rawText || `HTTP ${res.status}` };
+                }
+            } catch (err) {
+                clearTimeout(timer);
+                return { ok: false, error: err && err.name === "AbortError" ? "Network Timeout" : (err.message || String(err)) };
             }
         }
 
         async function getJsonFromCloud(url, keyName) {
             const endpoint = `${url}?key=${encodeURIComponent(keyName)}&_t=${Date.now()}`;
-            const res = await fetch(endpoint, { method: "GET" });
-            const rawText = await res.text();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
             try {
-                return JSON.parse(rawText);
-            } catch (_) {
-                return { ok: false, error: rawText };
+                const res = await fetch(endpoint, { method: "GET", signal: controller.signal });
+                clearTimeout(timer);
+                const rawText = await res.text();
+                try {
+                    const parsed = JSON.parse(rawText);
+                    if (parsed && typeof parsed === "object" && parsed.ok === undefined && (parsed.status === "success" || parsed.data !== undefined || parsed.record !== undefined)) {
+                        parsed.ok = true;
+                    }
+                    return parsed;
+                } catch (_) {
+                    return { ok: false, error: rawText };
+                }
+            } catch (err) {
+                clearTimeout(timer);
+                return { ok: false, error: err && err.name === "AbortError" ? "Network Timeout" : (err.message || String(err)) };
             }
         }
 
-        let pendingCloudSync = false;
-        let pendingChunkIndices = new Set();
-        let bgSyncTimer = null;
+        async function pushAffectedPolicyChunksToCloud(affectedIndices = [0], customMessage = "Policy Saved & Synced") {
+            await saveSnapshotToLocalCache();
+            const url = getCloudUrl();
+            if (!url) return { ok: false, reason: "no_url" };
 
-        // Save snapshot instantly (0ms localStorage + non-blocking IndexedDB, NEVER wipes policies with [])
-        async function saveSnapshotToLocalCache(allowEmptyPolicies = false) {
-            saveMetaToLocalStorage();
+            setCloudIndicator("syncing", "Saving Policy to Google Sheet...");
             try {
-                const db = await openCacheDb();
-                if (!db) return;
-                if (livePolicies.length === 0 && !allowEmptyPolicies) return;
-                const tx = db.transaction(IDB_STORE_NAME, "readwrite");
-                tx.objectStore(IDB_STORE_NAME).put({
-                    workers: liveWorkers,
-                    business: liveBusiness,
-                    policies: livePolicies,
-                    users: liveUsers,
-                    pendingCloudSync: pendingCloudSync,
-                    pendingChunks: Array.from(pendingChunkIndices),
-                    cachedAt: Date.now()
-                }, CLOUD_SYNC_KEY);
-            } catch (e) {}
-        }
+                const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
+                const validIndices = [...new Set(affectedIndices.filter(i => i >= 0 && i < totalChunks))];
+                if (validIndices.length === 0) validIndices.push(0);
 
-        async function flushPendingChangesBeforePull(url) {
-            if (!pendingCloudSync && pendingChunkIndices.size === 0) return true;
-            setCloudIndicator("syncing", "Background Sync: Saving to Google Sheet...");
-
-            const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
-            const indices = Array.from(pendingChunkIndices).filter(i => i >= 0 && i < totalChunks);
-
-            if (indices.length > 0 && livePolicies.length > 0) {
-                const results = await Promise.all(indices.map(async (idx) => {
+                for (const idx of validIndices) {
                     const chunkSlice = livePolicies.slice(idx * POLICY_CHUNK_SIZE, (idx + 1) * POLICY_CHUNK_SIZE);
-                    try {
-                        const cRes = await postJsonToCloud(url, {
-                            key: `${CLOUD_SYNC_KEY}_pol_${idx}`,
-                            data: { policies: chunkSlice, chunkIndex: idx, totalChunks }
-                        });
-                        if (cRes && (cRes.ok || cRes.status === "success")) {
-                            pendingChunkIndices.delete(idx);
-                            return true;
-                        }
-                    } catch (_) {}
-                    return false;
-                }));
-                if (results.includes(false)) return false;
-            } else {
-                pendingChunkIndices.clear();
-            }
+                    const chunkRes = await postJsonToCloud(url, {
+                        key: `${CLOUD_SYNC_KEY}_pol_${idx}`,
+                        data: { policies: chunkSlice, chunkIndex: idx, totalChunks }
+                    });
+                    if (!(chunkRes && (chunkRes.ok || chunkRes.status === "success"))) {
+                        setCloudIndicator("offline", "Policy Batch Save Error — Retry");
+                        return { ok: false, json: chunkRes };
+                    }
+                }
 
-            if (pendingCloudSync) {
                 const metaSnapshot = {
                     workers: liveWorkers,
                     business: liveBusiness,
                     policies: [],
-                    policyChunksCount: livePolicies.length > 0 ? totalChunks : undefined,
-                    totalPoliciesCount: livePolicies.length > 0 ? livePolicies.length : undefined,
+                    policyChunksCount: totalChunks,
+                    totalPoliciesCount: livePolicies.length,
                     users: liveUsers,
                     updatedAt: new Date().toISOString()
                 };
-                try {
-                    const mRes = await postJsonToCloud(url, {
-                        key: CLOUD_SYNC_KEY,
-                        data: metaSnapshot
-                    });
-                    if (!(mRes && (mRes.ok || mRes.status === "success"))) return false;
-                    pendingCloudSync = false;
-                } catch (_) {
-                    return false;
+                const metaRes = await postJsonToCloud(url, {
+                    key: CLOUD_SYNC_KEY,
+                    data: metaSnapshot
+                });
+                if (!(metaRes && (metaRes.ok || metaRes.status === "success"))) {
+                    setCloudIndicator("offline", "Meta Sync Warning — Check Apps Script");
+                    return { ok: false, json: metaRes };
                 }
+
+                setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
+                return { ok: true, policiesCount: livePolicies.length };
+            } catch (err) {
+                setCloudIndicator("offline", "Live Sync Error — Check Internet / Web App URL");
+                return { ok: false, error: err.toString() };
             }
-
-            await saveSnapshotToLocalCache();
-            return true;
         }
 
-        function triggerBackgroundCloudSync(customMessage = "Online Live Sync Active (Google Sheets)") {
-            clearTimeout(bgSyncTimer);
-            bgSyncTimer = setTimeout(async () => {
-                const url = getCloudUrl();
-                if (!url) return;
-                const ok = await flushPendingChangesBeforePull(url);
-                if (ok) {
-                    setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
-                } else {
-                    setCloudIndicator("offline", `Local Cache Mehfooz (${pendingChunkIndices.size || 1} pending) — Auto-Retry`);
-                }
-            }, 30);
-        }
-
-        // INSTANT Non-Blocking Policy Save (0ms UI response)
-        async function pushAffectedPolicyChunksToCloud(affectedIndices = [0], customMessage = "Policy Saved & Synced") {
-            const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
-            const validIndices = [...new Set(affectedIndices.filter(i => i >= 0 && i < totalChunks))];
-            if (validIndices.length === 0) validIndices.push(0);
-
-            validIndices.forEach(i => pendingChunkIndices.add(i));
-            pendingCloudSync = true;
-            saveSnapshotToLocalCache();
-
-            const url = getCloudUrl();
-            if (!url) return { ok: false, reason: "no_url", savedLocally: true };
-
-            setCloudIndicator("syncing", "Saved Instantly — Syncing to Google Sheet...");
-            triggerBackgroundCloudSync(customMessage);
-            return { ok: true, background: true, policiesCount: livePolicies.length, savedLocally: true };
-        }
-
-        // INSTANT Non-Blocking State Save (0ms UI response for Business, Workers, Passwords)
         async function pushStateToCloud(customMessage = "Online Live Sync Active (Google Sheets)", includePolicies = false) {
-            pendingCloudSync = true;
-            if (includePolicies) {
-                const totalChunks = Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE);
-                for (let i = 0; i < totalChunks; i++) pendingChunkIndices.add(i);
-            }
-            saveSnapshotToLocalCache();
-
+            await saveSnapshotToLocalCache();
             const url = getCloudUrl();
-            if (!url) return { ok: false, reason: "no_url", savedLocally: true };
-
-            if (!includePolicies) {
-                setCloudIndicator("syncing", "Saved Instantly — Syncing to Google Sheet...");
-                triggerBackgroundCloudSync(customMessage);
-                return { ok: true, background: true, policiesCount: livePolicies.length, savedLocally: true };
-            }
-
-            // Bulk Excel/Word upload
-            setCloudIndicator("syncing", "Uploading Bulk Policies to Google Sheet...");
+            if (!url) return { ok: false, reason: "no_url" };
+            setCloudIndicator("syncing", "Saving to Google Sheet...");
             try {
                 const totalChunks = Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE);
                 const metaSnapshot = {
@@ -1568,40 +1474,44 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     users: liveUsers,
                     updatedAt: new Date().toISOString()
                 };
-                const metaJson = await postJsonToCloud(url, { key: CLOUD_SYNC_KEY, data: metaSnapshot });
+
+                const metaJson = await postJsonToCloud(url, {
+                    key: CLOUD_SYNC_KEY,
+                    data: metaSnapshot
+                });
                 if (!(metaJson && (metaJson.ok || metaJson.status === "success"))) {
-                    setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Save Warning");
-                    return { ok: false, json: metaJson, savedLocally: true };
+                    setCloudIndicator("offline", "Cloud Save Warning — Check Apps Script");
+                    return { ok: false, error: (metaJson && metaJson.error) || "Save rejected" };
                 }
 
-                const concurrency = 4;
-                for (let start = 0; start < totalChunks; start += concurrency) {
-                    const batch = [];
-                    for (let i = start; i < Math.min(start + concurrency, totalChunks); i++) {
-                        const chunkSlice = livePolicies.slice(i * POLICY_CHUNK_SIZE, (i + 1) * POLICY_CHUNK_SIZE);
-                        batch.push(
-                            postJsonToCloud(url, {
-                                key: `${CLOUD_SYNC_KEY}_pol_${i}`,
-                                data: { policies: chunkSlice, chunkIndex: i, totalChunks }
-                            }).then(r => ({ i, r }))
-                        );
-                    }
-                    setCloudIndicator("syncing", `Saving Policies ${Math.min(start + concurrency, totalChunks)}/${totalChunks} batches...`);
-                    const results = await Promise.all(batch);
-                    for (const item of results) {
-                        if (item.r && (item.r.ok || item.r.status === "success")) {
-                            pendingChunkIndices.delete(item.i);
+                if (includePolicies && totalChunks > 0) {
+                    const concurrency = 3;
+                    for (let start = 0; start < totalChunks; start += concurrency) {
+                        const batch = [];
+                        for (let i = start; i < Math.min(start + concurrency, totalChunks); i++) {
+                            const chunkSlice = livePolicies.slice(i * POLICY_CHUNK_SIZE, (i + 1) * POLICY_CHUNK_SIZE);
+                            batch.push(
+                                postJsonToCloud(url, {
+                                    key: `${CLOUD_SYNC_KEY}_pol_${i}`,
+                                    data: { policies: chunkSlice, chunkIndex: i, totalChunks }
+                                })
+                            );
+                        }
+                        setCloudIndicator("syncing", `Saving Policies ${Math.min(start + concurrency, totalChunks)}/${totalChunks} batches...`);
+                        const results = await Promise.all(batch);
+                        const failed = results.find(r => !(r && (r.ok || r.status === "success")));
+                        if (failed) {
+                            setCloudIndicator("offline", "Batch Save Warning — Retry F10");
+                            return { ok: false, error: (failed && failed.error) || "Batch error" };
                         }
                     }
                 }
 
-                if (pendingChunkIndices.size === 0) pendingCloudSync = false;
-                await saveSnapshotToLocalCache();
                 setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
-                return { ok: pendingChunkIndices.size === 0, policiesCount: livePolicies.length, savedLocally: true };
+                return { ok: true, policiesCount: livePolicies.length };
             } catch (err) {
-                setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Save Error");
-                return { ok: false, error: err.toString(), savedLocally: true };
+                setCloudIndicator("offline", "Cloud Save Error — Check Web App URL");
+                return { ok: false, error: err.message || String(err) };
             }
         }
 
@@ -1612,7 +1522,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             const indices = Array.from({ length: chunkCount }, (_, i) => i);
             let doneCount = 0;
             const results = new Array(chunkCount);
-            const concurrency = 4; // Optimal for Google Apps Script without throttling
+            const concurrency = 3;
 
             async function worker() {
                 while (indices.length > 0) {
@@ -1625,7 +1535,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                         results[i] = [];
                     }
                     doneCount++;
-                    setCloudIndicator("syncing", `First-Time Policy Cache: ${doneCount}/${chunkCount}...`);
+                    setCloudIndicator("syncing", `Cloud Sync: ${doneCount}/${chunkCount} batches...`);
                 }
             }
 
@@ -1648,42 +1558,31 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             if (isSyncInProgress) return;
             isSyncInProgress = true;
 
-            // Always hydrate from IndexedDB cache first if policies aren't in RAM yet
             if (livePolicies.length === 0) {
                 const cached = await loadSnapshotFromLocalCache();
                 if (cached && Array.isArray(cached.policies) && cached.policies.length > 0) {
-                    livePolicies = cached.policies;
+                    applySnapshotData(cached);
                     _policyCacheRef = null;
-                    if (activeTab === 'policyHolders') renderPolicyHolderTable(currentPolicyPage);
+                    renderActiveView();
                     setCloudIndicator("online", `Instant Cache Ready — Policies: ${livePolicies.length}`);
                 }
             }
 
             if (!isBackground) {
-                setCloudIndicator("syncing", "Quick Sync with Google Sheet...");
+                setCloudIndicator("syncing", "Checking Google Sheet...");
             }
             try {
-                const flushed = await flushPendingChangesBeforePull(url);
-                if (!flushed && (pendingCloudSync || pendingChunkIndices.size > 0)) {
-                    setCloudIndicator("offline", "Local Record Mehfooz — Auto-Retry Active");
-                    if (showAlert) {
-                        alert("⚠️ Aapke local records abhi cloud mein sync ho rahe hain, purane data se overwrite nahi kiya gaya.");
-                    }
-                    return;
-                }
-
                 const json = await getJsonFromCloud(url, CLOUD_SYNC_KEY);
                 const snap = (json && (json.data || json.record || json)) || null;
                 const parsed = parseSnapshotPayload(snap);
 
                 if (json && (json.ok || json.status === "success") && parsed && typeof parsed === "object") {
                     applySnapshotData(parsed);
-                    saveMetaToLocalStorage();
                     renderActiveView();
 
                     const chunkCount = Number(parsed.policyChunksCount || 0);
                     const cloudTotal = Number(parsed.totalPoliciesCount || 0);
-                    const needPolicyDownload = forceFullRefresh || (livePolicies.length === 0) || (cloudTotal > 0 && livePolicies.length !== cloudTotal);
+                    const needPolicyDownload = forceFullRefresh || showAlert || livePolicies.length === 0 || (cloudTotal > 0 && livePolicies.length !== cloudTotal);
 
                     if (chunkCount > 0 && needPolicyDownload) {
                         const mergedPolicies = await loadPolicyChunksParallel(url, chunkCount);
@@ -1695,13 +1594,13 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                                 renderPolicyHolderTable(currentPolicyPage);
                             }
                         }
-                    } else if (livePolicies.length > 0) {
+                    } else {
                         await saveSnapshotToLocalCache();
                     }
 
-                    setCloudIndicator("online", `Live Sync Active — Policies: ${livePolicies.length}`);
+                    setCloudIndicator("online", `Live Sync Ready — Policies: ${livePolicies.length}`);
                     if (showAlert) {
-                        alert(`✅ Live Sync Mukammal! (Policies: ${livePolicies.length})`);
+                        alert(`✅ Google Sheet se data sync ho gaya! (Policies: ${livePolicies.length})`);
                     }
                 } else {
                     if (liveWorkers.length === 0) loadSeedIntoMemory();
@@ -1711,7 +1610,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 }
             } catch (err) {
                 if (liveWorkers.length === 0) loadSeedIntoMemory();
-                setCloudIndicator("offline", livePolicies.length > 0 ? `Instant Cache Active — Policies: ${livePolicies.length}` : "Offline Mode");
+                setCloudIndicator("offline", livePolicies.length > 0 ? `Offline Cache Active — Policies: ${livePolicies.length}` : "Slow Network — 'Live Sync' dabayein");
                 renderActiveView();
                 if (showAlert) alert(`❌ Google Sheet se data load nahi ho saka: ${err.message || err}`);
             } finally {
@@ -1746,13 +1645,10 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             if (res && res.ok) {
                 alert("✅ Area 7203 Hierarchy & Business data Google Sheet mein save ho gaya hai!");
             } else {
-                alert("❌ Cloud upload mein masla aya. Deployment settings check karein.");
+                alert("❌ Cloud upload mein masla aya: " + ((res && res.error) || "Deployment settings check karein."));
             }
         }
 
-        // =========================================================================
-        // 4. AUTHENTICATION & ROLE PERMISSIONS
-        // =========================================================================
         function switchAuthTab(tab) {
             ['login', 'signup', 'forgot'].forEach(t => {
                 const form = document.getElementById('form-' + t);
@@ -1782,7 +1678,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 if (cached) applySnapshotData(cached);
             }
 
-            // Custom cloud-updated user check
             const customUser = liveUsers.find(usr =>
                 (String(usr.code).toLowerCase() === u.toLowerCase() || String(usr.email || '').toLowerCase() === u.toLowerCase()) &&
                 String(usr.password) === p
@@ -1794,7 +1689,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 return;
             }
 
-            // Default Admin Login
             if (u.toLowerCase() === "talib7203" && p === "statelife123") {
                 currentUserSession = { role: "ADMIN", code: "7203", name: "USTAD TALIB HUSSAIN" };
                 document.getElementById('loginOverlay').classList.add('hidden');
@@ -1802,7 +1696,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 return;
             }
 
-            // Default Field Worker Login (Code + 12345)
             if (p === "12345") {
                 const worker = liveWorkers.find(w => String(w.code).trim() === u);
                 if (worker) {
@@ -1831,8 +1724,10 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             if (idx >= 0) liveUsers[idx] = newUser;
             else liveUsers.push(newUser);
 
-            await pushStateToCloud("Account Created & Synced");
-            fb.innerText = "✅ Account ban gaya aur online save ho gaya! Ab Login tab se enter karein.";
+            const cloudRes = await pushStateToCloud("Account Created & Synced");
+            fb.innerText = cloudRes.ok
+                ? "✅ Account ban gaya aur Google Sheet mein live save ho gaya! Ab Login tab se enter karein."
+                : "⚠️ Account local mein bana hai, lekin cloud sync mein masla aya.";
             fb.className = "text-xs font-bold text-emerald-700 text-center block";
             e.target.reset();
         }
@@ -1902,9 +1797,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             document.getElementById('loginPass').value = '';
         }
 
-        // =========================================================================
-        // 5. NAVIGATION & SHORTCUTS (F10 = SAVE, F9 = PDF PRINT)
-        // =========================================================================
         function switchMainTab(tabId) {
             activeTab = tabId;
             document.querySelectorAll('.portal-view').forEach(el => el.classList.add('hidden'));
@@ -1944,7 +1836,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 policyHolders: "Area 7203 Policy Holders Master Register"
             };
             document.getElementById('printReportTitle').innerText = titles[activeTab] || "Official Area 7203 Report";
-            setTimeout(() => window.print(), 200);
+            setTimeout(() => window.print(), 150);
         }
 
         document.addEventListener('keydown', function(e) {
@@ -1965,9 +1857,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
         });
 
-        // =========================================================================
-        // 6. HIERARCHY & BUSINESS CALCULATIONS
-        // =========================================================================
         function formatCurrency(num) {
             return 'Rs. ' + Number(num || 0).toLocaleString('en-PK');
         }
@@ -2292,9 +2181,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 </div>`;
         }
 
-        // =========================================================================
-        // 7. BUSINESS ENTRY & WORKER ADD / COMPLETE EDIT
-        // =========================================================================
         function initNewBusinessDropdowns() {
             const filterMonth = document.getElementById('selectedMonthFilter')?.value;
             const filterYear = document.getElementById('selectedYearFilter')?.value;
@@ -2373,20 +2259,16 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             document.getElementById('selectedYearFilter').value = year;
 
             const cloudRes = await pushStateToCloud("New Business Added & Synced to Google Sheet");
-            // Blank the entry fields so next FPR can be entered immediately without calculator
             document.getElementById('nbPolicyNo').value = '';
             document.getElementById('nbFyp').value = '';
             document.getElementById('nbPol').value = '1';
             updateNbWorkerPreview();
             const updatedSt = getWorkerDirectStats(workerCode, month, year);
-            alert(cloudRes.ok
-                ? `✅ Entry Jama (+) Ho Kar Google Sheet Mein Save Ho Gayi!
-
-Naya Total (${month} ${year}): ${formatCurrency(updatedSt.monthFyp)} (${updatedSt.monthPol} POL)
-Naya YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)
-
-Form ab khali (blank) hai — agli FPR seedha enter karein!`
-                : "✅ Business jama (+) ho gaya (Local preview mode).");
+            if (cloudRes && cloudRes.ok) {
+                alert(`✅ Entry Jama (+) Ho Kar Google Sheet Mein Live Save Ho Gayi!\n\nNaya Total (${month} ${year}): ${formatCurrency(updatedSt.monthFyp)} (${updatedSt.monthPol} POL)\nNaya YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)\n\nForm ab khali (blank) hai — agli FPR seedha enter karein!`);
+            } else {
+                alert(`⚠️ Entry local mein jama ho gayi hai, lekin Google Sheet sync mein masla aya (${(cloudRes && (cloudRes.error || cloudRes.reason)) || 'Check Web App URL'}). 'Live Sync' ya F10 dobara try karein.`);
+            }
             document.getElementById('nbFyp').focus();
         }
 
@@ -2465,7 +2347,7 @@ Form ab khali (blank) hai — agli FPR seedha enter karein!`
 
             const cloudRes = await pushStateToCloud("New Worker Saved to Google Sheet");
             e.target.reset();
-            alert(cloudRes.ok ? "✅ Naya Worker Google Sheet mein save ho gaya!" : "✅ Worker add ho gaya!");
+            alert(cloudRes.ok ? "✅ Naya Worker Google Sheet mein live save ho gaya!" : "⚠️ Worker local mein add ho gaya, cloud sync check karein.");
             switchMainTab('areaHierarchy');
         }
 
@@ -2615,19 +2497,17 @@ Form ab khali (blank) hai — agli FPR seedha enter karein!`
                 }
             }
 
-            // Reset add fields blank for clean state
             document.getElementById('editAddFyp').value = '';
             document.getElementById('editAddPol').value = '';
             document.getElementById('editAddPolicyNo').value = '';
 
-            await pushStateToCloud("Record Auto-Calculated & Saved to Google Sheet");
+            const cloudRes = await pushStateToCloud("Record Auto-Calculated & Saved to Google Sheet");
             closeEditModal();
             renderActiveView();
             const updatedSt = getWorkerDirectStats(newCode, month, year);
-            alert(`✅ Record Jama (+) Ho Kar Online Save Ho Gaya!
-
-${newName} (${month} ${year}): ${formatCurrency(updatedSt.monthFyp)} (${updatedSt.monthPol} POL)
-YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
+            alert(cloudRes.ok
+                ? `✅ Record Jama (+) Ho Kar Google Sheet Mein Live Save Ho Gaya!\n\n${newName} (${month} ${year}): ${formatCurrency(updatedSt.monthFyp)} (${updatedSt.monthPol} POL)\nYTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`
+                : `⚠️ Record local mein update ho gaya, lekin cloud sync mein masla aya (${(cloudRes && cloudRes.error) || 'Check Web App URL'}).`);
         }
 
         async function deleteWorkerRecord(code) {
@@ -2643,9 +2523,6 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             deleteWorkerRecord(code);
         }
 
-        // =========================================================================
-        // 8. POLICY HOLDER RECORD (EXACT 11 COLUMNS + EXCEL & WORD IMPORT)
-        // =========================================================================
         function formatExcelDate(val) {
             if (!val) return "";
             if (val instanceof Date && !isNaN(val)) {
@@ -2772,40 +2649,39 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             const statusFilter = document.getElementById('policyStatusFilter')?.value || "ALL";
             const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
 
-            ensurePolicySearchCache();
-
             let allowedCodes = null;
             let allowedNames = null;
 
             if (currentUserSession && !isAdmin) {
-                const uCode = fastNormCode(currentUserSession.code);
+                const normCode = (v) => String(v || '').replace(/[^a-zA-Z0-9]/g, '').replace(/^0+/, '').toLowerCase();
+                const uCode = normCode(currentUserSession.code);
                 const role = String(currentUserSession.role || '').toUpperCase();
 
                 allowedCodes = new Set([uCode].filter(Boolean));
                 if (role === 'SSM') {
-                    const mySms = liveWorkers.filter(w => String(w.role || '').toUpperCase() === 'SM' && fastNormCode(w.reportsToCode) === uCode);
+                    const mySms = liveWorkers.filter(w => String(w.role || '').toUpperCase() === 'SM' && normCode(w.reportsToCode) === uCode);
                     mySms.forEach(sm => {
-                        const smCode = fastNormCode(sm.code);
+                        const smCode = normCode(sm.code);
                         if (smCode) allowedCodes.add(smCode);
                         liveWorkers
-                            .filter(w => String(w.role || '').toUpperCase() === 'SR' && fastNormCode(w.reportsToCode) === smCode)
+                            .filter(w => String(w.role || '').toUpperCase() === 'SR' && normCode(w.reportsToCode) === smCode)
                             .forEach(sr => {
-                                const srCode = fastNormCode(sr.code);
+                                const srCode = normCode(sr.code);
                                 if (srCode) allowedCodes.add(srCode);
                             });
                     });
                 } else if (role === 'SM') {
                     liveWorkers
-                        .filter(w => String(w.role || '').toUpperCase() === 'SR' && fastNormCode(w.reportsToCode) === uCode)
+                        .filter(w => String(w.role || '').toUpperCase() === 'SR' && normCode(w.reportsToCode) === uCode)
                         .forEach(sr => {
-                            const srCode = fastNormCode(sr.code);
+                            const srCode = normCode(sr.code);
                             if (srCode) allowedCodes.add(srCode);
                         });
                 }
 
                 allowedNames = new Set(
                     liveWorkers
-                        .filter(w => allowedCodes.has(fastNormCode(w.code)))
+                        .filter(w => allowedCodes.has(normCode(w.code)))
                         .map(w => String(w.name || '').trim().toLowerCase())
                         .filter(Boolean)
                 );
@@ -2814,7 +2690,7 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             const filtered = [];
             for (let i = 0; i < livePolicies.length; i++) {
                 const p = livePolicies[i];
-                const meta = _policySearchCache[i];
+                const meta = getPolicySearchMeta(p);
 
                 if (allowedCodes) {
                     const matchRole =
@@ -2933,7 +2809,11 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             closePolicyModal();
             renderPolicyHolderTable(currentPolicyPage);
             const cloudRes = await pushAffectedPolicyChunksToCloud([affectedChunk], "Policy Saved & Synced");
-            alert("✅ Policy Holder record foran save ho gaya! (Background mein Google Sheet sync ho rahi hai — upar green/amber bar check karein).");
+            if (cloudRes && cloudRes.ok) {
+                alert("✅ Policy Holder record Google Sheet mein live save ho gaya!");
+            } else {
+                alert("⚠️ Policy table mein save ho gayi hai, lekin Cloud Sync mein masla aaya: " + ((cloudRes && cloudRes.error) || "Check Web App URL"));
+            }
         }
 
         async function deleteSinglePolicy(policyNo) {
@@ -2951,9 +2831,6 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             await pushAffectedPolicyChunksToCloud(indices, "Policy Deleted & Synced");
         }
 
-        // =========================================================================
-        // 9. ADMIN PASSWORD UPDATE FORM
-        // =========================================================================
         function populateAdminPasswordDropdown() {
             const sel = document.getElementById('adminPassWorkerSelect');
             const options = [
@@ -2990,47 +2867,15 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
 
             const cloudRes = await pushStateToCloud("Password Updated in Google Sheet");
             document.getElementById('adminPassNewPassword').value = '';
-            alert(cloudRes.ok ? "✅ Password update aur Google Sheet mein save ho gaya!" : "✅ Password local memory mein update ho gaya (Web App URL add karein).");
+            alert(cloudRes.ok ? "✅ Password update aur Google Sheet mein live save ho gaya!" : "⚠️ Password local mein update ho gaya, cloud sync check karein.");
         }
 
-        window.addEventListener('online', () => {
-            if (pendingCloudSync || pendingChunkIndices.size > 0) {
-                triggerBackgroundCloudSync("Internet Restored — Pending Records Synced");
-            }
-        });
-        setInterval(() => {
-            if ((pendingCloudSync || pendingChunkIndices.size > 0) && navigator.onLine) {
-                triggerBackgroundCloudSync("Auto-Retry Synced to Google Sheet");
-            }
-        }, 25000);
-
-        // 0ms Instant Boot from Local Cache + Background Cloud Sync
-        window.addEventListener('DOMContentLoaded', async () => {
-            const localMeta = loadMetaFromLocalStorage();
-            if (localMeta && Array.isArray(localMeta.workers) && localMeta.workers.length > 0) {
-                liveWorkers = localMeta.workers;
-                liveBusiness = Array.isArray(localMeta.business) ? localMeta.business : [];
-                liveUsers = Array.isArray(localMeta.users) ? localMeta.users : [];
-                if (localMeta.pendingCloudSync) pendingCloudSync = true;
-                if (Array.isArray(localMeta.pendingChunks)) localMeta.pendingChunks.forEach(c => pendingChunkIndices.add(c));
-            } else {
-                loadSeedIntoMemory();
-            }
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSeedIntoMemory();
             renderActiveView();
-
-            // Pre-load 6,408+ policies from IndexedDB immediately in background
-            loadSnapshotFromLocalCache().then(cached => {
-                if (cached && Array.isArray(cached.policies) && cached.policies.length > 0 && livePolicies.length === 0) {
-                    livePolicies = cached.policies;
-                    _policyCacheRef = null;
-                    if (activeTab === 'policyHolders') renderPolicyHolderTable(currentPolicyPage);
-                    setCloudIndicator("online", `Instant Cache Ready — Policies: ${livePolicies.length}`);
-                }
-            });
-
             if (DEFAULT_CLOUD_API_URL && !DEFAULT_CLOUD_API_URL.includes("YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN")) {
                 document.getElementById('cloudWebAppUrlInput').value = DEFAULT_CLOUD_API_URL;
-                setTimeout(() => syncFromCloud(false, true), 20);
+                setTimeout(() => syncFromCloud(false, true), 150);
             } else {
                 setCloudIndicator("offline", "Ready — DEFAULT_CLOUD_API_URL ya Tab 07 mein Web App URL paste karein");
             }
@@ -3038,3 +2883,4 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
     </script>
 </body>
 </html>
+

@@ -1370,6 +1370,183 @@
             renderActiveView();
         });
     </script>
-</body>
-</html>
 
+    <script>
+        const AUTO_SYNC_INTERVAL_MS = 30000;
+        let autoSyncTimerId = null;
+        let isSyncInProgress = false;
+
+        function setCloudStatusUI(mode, labelText) {
+            const dot = document.getElementById('cloudStatusDot');
+            const text = document.getElementById('cloudStatusText');
+            if (dot) {
+                if (mode === 'syncing') dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+                else if (mode === 'live') dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+                else if (mode === 'offline') dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400';
+                else dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+            }
+            if (text && labelText) {
+                text.textContent = labelText;
+            }
+        }
+
+        function applyCloudPayload(payload) {
+            if (!payload || typeof payload !== 'object') return false;
+            let changed = false;
+            if (Array.isArray(payload.workers) && payload.workers.length) {
+                portalState.workers = payload.workers;
+                changed = true;
+            }
+            if (Array.isArray(payload.businessEntries)) {
+                portalState.businessEntries = payload.businessEntries;
+                changed = true;
+            }
+            if (Array.isArray(payload.slides) && payload.slides.length) {
+                portalState.slides = payload.slides;
+                changed = true;
+            }
+            if (Array.isArray(payload.publicFiles) && payload.publicFiles.length) {
+                portalState.publicFiles = payload.publicFiles;
+                changed = true;
+            }
+            if (typeof payload.logoDataUrl === 'string') {
+                if (payload.logoDataUrl) {
+                    localStorage.setItem(PORTAL_LOGO_STORAGE_KEY, payload.logoDataUrl);
+                    applyPortalLogo(payload.logoDataUrl);
+                } else {
+                    localStorage.removeItem(PORTAL_LOGO_STORAGE_KEY);
+                    applyPortalLogo(null);
+                }
+                changed = true;
+            }
+            if (changed) {
+                saveStateLocal();
+            }
+            return changed;
+        }
+
+        async function pushStateToCloudEndpoint(endpointUrl) {
+            const snapshot = {
+                updatedAt: new Date().toISOString(),
+                workers: portalState.workers,
+                businessEntries: portalState.businessEntries,
+                slides: portalState.slides,
+                publicFiles: portalState.publicFiles,
+                logoDataUrl: localStorage.getItem(PORTAL_LOGO_STORAGE_KEY) || ''
+            };
+            const response = await fetch(endpointUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(snapshot)
+            });
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+        }
+
+        async function pullStateFromCloudEndpoint(endpointUrl) {
+            const sep = endpointUrl.includes('?') ? '&' : '?';
+            const urlWithTs = `${endpointUrl}${sep}_t=${Date.now()}`;
+            const response = await fetch(urlWithTs, { method: 'GET', cache: 'no-store' });
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            const data = await response.json();
+            const root = (data && typeof data === 'object' && data.record && typeof data.record === 'object')
+                ? data.record
+                : data;
+            return applyCloudPayload(root);
+        }
+
+        const _origSaveAllDataToCloud = window.saveAllDataToCloud;
+        window.saveAllDataToCloud = async function() {
+            saveStateLocal();
+            const endpointUrl = (localStorage.getItem(CLOUD_URL_STORAGE_KEY) || '').trim();
+            const timeNow = new Date().toLocaleTimeString('en-PK');
+            if (!endpointUrl) {
+                setCloudStatusUI('local', `Cloud Status: Saved Locally (${timeNow}) — Auto-Sync Active`);
+                if (typeof showToast === 'function') showToast('Data locally save ho gaya. Auto-Sync active hai.');
+                return;
+            }
+            setCloudStatusUI('syncing', 'Cloud Status: Pushing to Cloud...');
+            try {
+                await pushStateToCloudEndpoint(endpointUrl);
+                setCloudStatusUI('live', `Cloud Status: Live Synced (${timeNow})`);
+                if (typeof showToast === 'function') showToast('Data cloud par live save & sync ho gaya.');
+            } catch (err) {
+                setCloudStatusUI('offline', `Cloud Status: Local Saved (Cloud Err: ${err.message})`);
+                if (typeof showToast === 'function') showToast('Local save ho gaya; cloud endpoint reach nahi hua.');
+            }
+        };
+
+        const _origSyncFromCloud = window.syncFromCloud;
+        window.syncFromCloud = async function(showMsg) {
+            if (isSyncInProgress) return;
+            isSyncInProgress = true;
+            const endpointUrl = (localStorage.getItem(CLOUD_URL_STORAGE_KEY) || '').trim();
+            const timeNow = new Date().toLocaleTimeString('en-PK');
+            setCloudStatusUI('syncing', 'Cloud Status: Auto-Syncing...');
+
+            try {
+                loadStateLocal();
+                const savedLogo = localStorage.getItem(PORTAL_LOGO_STORAGE_KEY);
+                applyPortalLogo(savedLogo || null);
+
+                if (endpointUrl) {
+                    await pullStateFromCloudEndpoint(endpointUrl);
+                    setCloudStatusUI('live', `Cloud Status: Live Auto-Sync Active (${timeNow})`);
+                } else {
+                    setCloudStatusUI('live', `Cloud Status: Auto-Sync Active (${timeNow})`);
+                }
+
+                if (typeof renderActiveView === 'function') {
+                    renderActiveView();
+                }
+                if (showMsg && typeof showToast === 'function') {
+                    showToast('Live Auto-Sync complete.');
+                }
+            } catch (err) {
+                setCloudStatusUI('offline', `Cloud Status: Auto-Sync Retry (${timeNow})`);
+                if (typeof renderActiveView === 'function') {
+                    renderActiveView();
+                }
+            } finally {
+                isSyncInProgress = false;
+            }
+        };
+
+        function startAutoSyncLoop() {
+            if (autoSyncTimerId) {
+                clearInterval(autoSyncTimerId);
+            }
+            window.syncFromCloud(false);
+            autoSyncTimerId = setInterval(() => {
+                if (!document.hidden) {
+                    window.syncFromCloud(false);
+                }
+            }, AUTO_SYNC_INTERVAL_MS);
+        }
+
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                window.syncFromCloud(false);
+            }
+        });
+
+        window.addEventListener('storage', function(e) {
+            if (
+                e.key === PORTAL_STATE_STORAGE_KEY ||
+                e.key === PORTAL_LOGO_STORAGE_KEY ||
+                e.key === CLOUD_URL_STORAGE_KEY
+            ) {
+                window.syncFromCloud(false);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            startAutoSyncLoop();
+        });
+    </script>
+</body>
+
+</html>

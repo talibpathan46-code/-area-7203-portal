@@ -31,12 +31,12 @@
             {
                 title: "STATE LIFE AREA 7203 — LARKANA ZONE",
                 subtitle: "Public Portal: Rolling Updates, Forms, PNG/Images & PDF Downloads Available Without Login",
-                image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1400&q=70"
+                image: ""
             },
             {
                 title: "POLICYHOLDER & FIELD SUPPORT HUB",
                 subtitle: "Download Official Forms, Brochures & Circulars Instantly • Admin Protected Business & Policy Updates",
-                image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1400&q=70"
+                image: ""
             }
         ];
         let publicDownloadFiles = [];
@@ -392,7 +392,7 @@
                 if (statusFilter !== "ALL" && effSts !== statusFilter) continue;
                 if (query && !meta.blob.includes(query) && !effSts.toLowerCase().includes(query)) continue;
 
-                filtered.push({ ...p, _effSts: effSts, _autoLapsed: isPolicyAutoLapsed(p) });
+                filtered.push(p);
             }
 
             document.getElementById('policyTotalCountBadge').innerText = filtered.length.toLocaleString();
@@ -407,7 +407,8 @@
                 tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-500 font-bold">${livePolicies.length === 0 ? 'Koi Policy Holder record nahi mila. Upar "Import Excel (.xlsx)" button se apni file load karein ya "Live Sync" dabayein.' : `Is filter/team ke liye koi matching policy nahi mili (Kul ${livePolicies.length} policies load hain).`}</td></tr>`;
             } else {
                 tbody.innerHTML = pageSlice.map((p, idx) => {
-                    const sts = p._effSts;
+                    const sts = getEffectivePolicyStatus(p);
+                    const autoLapsed = isPolicyAutoLapsed(p);
                     const stsBadge = sts === 'INF' ? 'bg-emerald-100 text-emerald-800' :
                                      sts === 'LAP' ? 'bg-red-100 text-red-800' :
                                      sts === 'DTH' ? 'bg-red-100 text-red-800' :
@@ -424,7 +425,7 @@
                             <td class="p-2 border-r text-center font-mono font-bold">${p.sm || ''}</td>
                             <td class="p-2 border-r text-center font-mono font-bold">${p.sr || ''}</td>
                             <td class="p-2 border-r font-mono whitespace-nowrap">${p.mobile || ''}</td>
-                            <td class="p-2 border-r text-center"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${stsBadge}">${sts}${p._autoLapsed ? ' (AUTO)' : ''}</span></td>
+                            <td class="p-2 border-r text-center"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${stsBadge}">${sts}${autoLapsed ? ' (AUTO)' : ''}</span></td>
                             ${isAdmin ? `
                             <td class="p-2 text-center no-print whitespace-nowrap space-x-1">
                                 <button onclick="openPolicyModal('${p.policyNo}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button>

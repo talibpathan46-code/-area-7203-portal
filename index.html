@@ -23,438 +23,6 @@
                 }
             }
         }
-
-        // =========================================================================
-        // 10. PUBLIC ROLLING BANNER, PUBLIC DOWNLOADS & ADMIN GATE
-        // =========================================================================
-        let publicRollingSlides = [
-            {
-                title: "STATE LIFE AREA 7203 — LARKANA ZONE",
-                subtitle: "Public Portal: Rolling Updates, Forms, PNG/Images & PDF Downloads Available Without Login",
-                image: ""
-            },
-            {
-                title: "POLICYHOLDER & FIELD SUPPORT HUB",
-                subtitle: "Download Official Forms, Brochures & Circulars Instantly • Admin Protected Business & Policy Updates",
-                image: ""
-            }
-        ];
-        let publicDownloadFiles = [];
-        let rollingSlideIdx = 0;
-        let rollingTimer = null;
-
-        function openAdminLoginPrompt() {
-            switchAuthTab('login');
-            document.getElementById('loginOverlay').classList.remove('hidden');
-        }
-
-        function toggleAdminMediaManager() {
-            const panel = document.getElementById('adminMediaManagerPanel');
-            if (panel) panel.classList.toggle('hidden');
-        }
-
-        function renderRollingBanner() {
-            const track = document.getElementById('rollingSlidesTrack');
-            const dots = document.getElementById('rollingDots');
-            if (!track || !dots) return;
-            if (!publicRollingSlides.length) {
-                track.innerHTML = '<div class="w-full h-full flex items-center justify-center text-sm font-bold">Area 7203 Portal</div>';
-                dots.innerHTML = '';
-                return;
-            }
-            if (rollingSlideIdx >= publicRollingSlides.length) rollingSlideIdx = 0;
-            const slide = publicRollingSlides[rollingSlideIdx];
-            track.innerHTML = `
-                <div class="w-full h-full relative flex items-end p-5 sm:p-7">
-                    ${slide.image ? `<img src="${slide.image}" alt="${slide.title}" class="absolute inset-0 w-full h-full object-cover opacity-45">` : ''}
-                    <div class="relative z-10 max-w-2xl bg-slblue-950/70 p-4 rounded-xl border border-white/15">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-slgold text-slblue-950 px-2 py-0.5 rounded">Area 7203 Highlight</span>
-                        <h2 class="text-base sm:text-xl font-black mt-1.5">${slide.title}</h2>
-                        <p class="text-xs text-blue-100 mt-1">${slide.subtitle || ''}</p>
-                    </div>
-                </div>
-            `;
-            dots.innerHTML = publicRollingSlides.map((_, idx) => `
-                <button type="button" onclick="goRollingSlide(${idx})" class="w-2.5 h-2.5 rounded-full ${idx === rollingSlideIdx ? 'bg-slgold' : 'bg-white/50'}"></button>
-            `).join('');
-        }
-
-        function goRollingSlide(idx) {
-            rollingSlideIdx = idx;
-            renderRollingBanner();
-        }
-        function nextRollingSlide() {
-            rollingSlideIdx = (rollingSlideIdx + 1) % Math.max(1, publicRollingSlides.length);
-            renderRollingBanner();
-        }
-        function prevRollingSlide() {
-            rollingSlideIdx = (rollingSlideIdx - 1 + Math.max(1, publicRollingSlides.length)) % Math.max(1, publicRollingSlides.length);
-            renderRollingBanner();
-        }
-
-        async function handleAddRollingSlide(e) {
-            e.preventDefault();
-            if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
-                alert("❌ Sirf Admin rolling slides add kar sakta hai.");
-                return;
-            }
-            const title = document.getElementById('slideTitleInput').value.trim();
-            const subtitle = document.getElementById('slideSubtitleInput').value.trim();
-            const fileInput = document.getElementById('slideImageFile');
-            const urlInput = document.getElementById('slideImageUrl').value.trim();
-
-            let imgSrc = urlInput;
-            if (fileInput.files && fileInput.files[0]) {
-                imgSrc = await new Promise((resolve) => {
-                    const r = new FileReader();
-                    r.onload = () => resolve(r.result);
-                    r.readAsDataURL(fileInput.files[0]);
-                });
-            }
-            publicRollingSlides.push({ title, subtitle, image: imgSrc });
-            rollingSlideIdx = publicRollingSlides.length - 1;
-            renderRollingBanner();
-            e.target.reset();
-            alert("✅ Rolling slide add ho gayi!");
-        }
-
-        function handleAddPublicFile(e) {
-            e.preventDefault();
-            if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
-                alert("❌ Sirf Admin public files upload kar sakta hai.");
-                return;
-            }
-            const title = document.getElementById('pubFileTitle').value.trim();
-            const category = document.getElementById('pubFileCategory').value;
-            const fileInput = document.getElementById('pubFileInput');
-            const file = fileInput.files && fileInput.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function() {
-                publicDownloadFiles.unshift({
-                    id: "FILE-" + Date.now(),
-                    title,
-                    category,
-                    fileName: file.name,
-                    mimeType: file.type || "application/octet-stream",
-                    dataUrl: reader.result,
-                    uploadedAt: new Date().toISOString().slice(0, 10)
-                });
-                renderPublicDownloads();
-                e.target.reset();
-                alert("✅ File public download section mein add ho gayi!");
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function deletePublicFile(id) {
-            if (!currentUserSession || currentUserSession.role !== 'ADMIN') return;
-            publicDownloadFiles = publicDownloadFiles.filter(f => f.id !== id);
-            renderPublicDownloads();
-        }
-
-        function renderPublicDownloads() {
-            const grid = document.getElementById('publicDownloadsGrid');
-            if (!grid) return;
-            const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
-            const loginBtn = document.getElementById('btnPublicAdminLogin');
-            if (loginBtn) {
-                if (currentUserSession) loginBtn.classList.add('hidden');
-                else loginBtn.classList.remove('hidden');
-            }
-
-            if (!publicDownloadFiles.length) {
-                grid.innerHTML = `<div class="col-span-full text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center">Abhi koi public form, image, PNG ya PDF upload nahi hua. Admin login karke "Manage Slides &amp; Files" se upload karein.</div>`;
-                return;
-            }
-            grid.innerHTML = publicDownloadFiles.map(f => `
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slblue-100 text-slblue-900">${f.category}</span>
-                        <p class="text-xs font-extrabold text-slate-900 truncate mt-1">${f.title}</p>
-                        <p class="text-[10px] text-slate-500 font-mono truncate">${f.fileName}</p>
-                    </div>
-                    <div class="flex items-center space-x-1.5 shrink-0">
-                        <a href="${f.dataUrl}" download="${f.fileName}" class="crystal-btn crystal-emerald px-3 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center space-x-1">
-                            <i class="fa-solid fa-download"></i><span>Download</span>
-                        </a>
-                        ${isAdmin ? `<button type="button" onclick="deletePublicFile('${f.id}')" class="crystal-btn crystal-red px-2 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // =========================================================================
-        // 11. SSM / SM / SR SEARCH BY NAME OR CODE
-        // =========================================================================
-        function handleHierarchySearchChange() {
-            const q = (document.getElementById('hierarchySearchInput')?.value || '').trim().toLowerCase();
-            const box = document.getElementById('hierarchySearchResultsBox');
-            if (!box) return;
-            if (!q) {
-                box.classList.add('hidden');
-                box.innerHTML = '';
-                return;
-            }
-            const month = document.getElementById('selectedMonthFilter')?.value || 'NOVEMBER';
-            const year = document.getElementById('selectedYearFilter')?.value || '2026';
-
-            const matches = liveWorkers.filter(w =>
-                ['SSM', 'SM', 'SR'].includes(String(w.role).toUpperCase()) &&
-                (String(w.name || '').toLowerCase().includes(q) || String(w.code || '').toLowerCase().includes(q))
-            ).slice(0, 20);
-
-            box.classList.remove('hidden');
-            if (!matches.length) {
-                box.innerHTML = `<p class="text-xs font-bold text-slate-500">Koi SSM, SM ya SR "${q}" se match nahi hua.</p>`;
-                return;
-            }
-            const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
-            box.innerHTML = matches.map(w => {
-                const st = getWorkerDirectStats(w.code, month, year);
-                return `
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slblue-50/70 border border-slblue-200 rounded-xl px-3.5 py-2 text-xs">
-                        <div>
-                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slblue-900 text-white mr-1.5">${w.role}</span>
-                            <span class="font-extrabold text-slate-900">${w.name}</span>
-                            <span class="font-mono font-bold text-slblue-800 ml-2">[Code: ${w.code}]</span>
-                            <span class="text-[11px] text-slate-600 ml-2">Reports To: ${w.reportsToName || '-'}</span>
-                        </div>
-                        <div class="flex items-center space-x-3">
-                            <span class="font-bold text-emerald-700">${month}: ${formatCurrency(st.monthFyp)} (${st.monthPol} POL)</span>
-                            ${isAdmin ? `<button type="button" onclick="openEditModal('${w.code}')" class="crystal-btn crystal-blue px-2.5 py-1 rounded-lg text-[11px] font-bold">Edit</button>` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function clearHierarchySearch() {
-            const inp = document.getElementById('hierarchySearchInput');
-            if (inp) inp.value = '';
-            handleHierarchySearchChange();
-        }
-
-        // =========================================================================
-        // 12. INSTANT DUPLICATE POLICY WARNING
-        // =========================================================================
-        function findDuplicatePolicyInfo(policyNo) {
-            const clean = String(policyNo || '').trim().toLowerCase();
-            if (!clean) return null;
-
-            const polMatch = livePolicies.find(p => String(p.policyNo || '').trim().toLowerCase() === clean);
-            if (polMatch) {
-                return {
-                    source: "Policy Holder Record",
-                    name: polMatch.nameFather || "Unknown Name",
-                    policyNo: polMatch.policyNo,
-                    sts: polMatch.sts || ""
-                };
-            }
-
-            const bizMatch = liveBusiness.find(b => {
-                const list = String(b.policyNo || '').split(',').map(s => s.trim().toLowerCase());
-                return list.includes(clean);
-            });
-            if (bizMatch) {
-                const w = liveWorkers.find(x => String(x.code) === String(bizMatch.workerCode));
-                return {
-                    source: `Business Entry (${bizMatch.month} ${bizMatch.year})`,
-                    name: w ? `${w.name} (${w.code})` : `Worker ${bizMatch.workerCode}`,
-                    policyNo: policyNo.trim(),
-                    sts: ""
-                };
-            }
-            return null;
-        }
-
-        function checkInstantDuplicatePolicy(inputId, warningId) {
-            const val = document.getElementById(inputId)?.value || '';
-            const warnEl = document.getElementById(warningId);
-            if (!warnEl) return null;
-
-            const oldPolNo = inputId === 'polNumber' ? (document.getElementById('polOldPolicyNo')?.value || '') : '';
-            if (oldPolNo && val.trim().toLowerCase() === oldPolNo.trim().toLowerCase()) {
-                warnEl.classList.add('hidden');
-                warnEl.innerText = '';
-                return null;
-            }
-
-            const dup = findDuplicatePolicyInfo(val);
-            if (dup) {
-                warnEl.innerText = `⚠️ WARNING: Policy # ${dup.policyNo} pehle se "${dup.name}" ke naam se save hai (${dup.source})! Isay chhod kar agli policy enter karein.`;
-                warnEl.classList.remove('hidden');
-                return dup;
-            }
-            warnEl.classList.add('hidden');
-            warnEl.innerText = '';
-            return null;
-        }
-
-        // =========================================================================
-        // 13. AUTO-LAPSE POLICY SYSTEM (1 CALENDAR MONTH AFTER NEXT DUE DATE)
-        // =========================================================================
-        function parsePolicyDate(dateStr) {
-            if (!dateStr) return null;
-            const s = String(dateStr).trim();
-            const d = new Date(s);
-            if (!isNaN(d.getTime())) return d;
-            const parts = s.split(/[\/\-]/);
-            if (parts.length === 3) {
-                const a = Number(parts[0]), b = Number(parts[1]), c = Number(parts[2]);
-                if (a > 31) return new Date(a, b - 1, c);
-                if (c > 31) return new Date(c, b - 1, a);
-            }
-            return null;
-        }
-
-        function isPolicyAutoLapsed(policy, refDate = new Date()) {
-            const rawSts = String(policy.sts || '').trim().toUpperCase();
-            if (['PAID', 'MAT', 'SUR', 'DTH'].includes(rawSts)) return false;
-            const dueDate = parsePolicyDate(policy.nextDue);
-            if (!dueDate) return rawSts === 'LAP' || rawSts === 'LAPSED';
-
-            // Exact 1 calendar month after Next Due Date
-            const oneMonthLater = new Date(dueDate.getFullYear(), dueDate.getMonth() + 1, dueDate.getDate());
-            const nowDay = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-            const lapseDay = new Date(oneMonthLater.getFullYear(), oneMonthLater.getMonth(), oneMonthLater.getDate());
-            return nowDay > lapseDay;
-        }
-
-        function getEffectivePolicyStatus(policy) {
-            const rawSts = String(policy.sts || '').trim().toUpperCase();
-            if (isPolicyAutoLapsed(policy)) return 'LAP';
-            return rawSts || 'INF';
-        }
-
-        // Enhance renderPolicyHolderTable with auto-lapse detection while preserving exact 11-column order
-        const _origRenderPolicyHolderTable = renderPolicyHolderTable;
-        renderPolicyHolderTable = function(page = 1) {
-            currentPolicyPage = page;
-            const query = (document.getElementById('policySearchInput')?.value || "").trim().toLowerCase();
-            const statusFilter = document.getElementById('policyStatusFilter')?.value || "ALL";
-            const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
-
-            let allowedCodes = null;
-            let allowedNames = null;
-
-            if (currentUserSession && !isAdmin) {
-                const normCode = (v) => String(v || '').replace(/[^a-zA-Z0-9]/g, '').replace(/^0+/, '').toLowerCase();
-                const uCode = normCode(currentUserSession.code);
-                const role = String(currentUserSession.role || '').toUpperCase();
-
-                allowedCodes = new Set([uCode].filter(Boolean));
-                if (role === 'SSM') {
-                    const mySms = liveWorkers.filter(w => String(w.role || '').toUpperCase() === 'SM' && normCode(w.reportsToCode) === uCode);
-                    mySms.forEach(sm => {
-                        const smCode = normCode(sm.code);
-                        if (smCode) allowedCodes.add(smCode);
-                        liveWorkers
-                            .filter(w => String(w.role || '').toUpperCase() === 'SR' && normCode(w.reportsToCode) === smCode)
-                            .forEach(sr => {
-                                const srCode = normCode(sr.code);
-                                if (srCode) allowedCodes.add(srCode);
-                            });
-                    });
-                } else if (role === 'SM') {
-                    liveWorkers
-                        .filter(w => String(w.role || '').toUpperCase() === 'SR' && normCode(w.reportsToCode) === uCode)
-                        .forEach(sr => {
-                            const srCode = normCode(sr.code);
-                            if (srCode) allowedCodes.add(srCode);
-                        });
-                }
-
-                allowedNames = new Set(
-                    liveWorkers
-                        .filter(w => allowedCodes.has(normCode(w.code)))
-                        .map(w => String(w.name || '').trim().toLowerCase())
-                        .filter(Boolean)
-                );
-            }
-
-            const filtered = [];
-            for (let i = 0; i < livePolicies.length; i++) {
-                const p = livePolicies[i];
-                const meta = getPolicySearchMeta(p);
-                const effSts = getEffectivePolicyStatus(p);
-
-                if (allowedCodes) {
-                    const matchRole =
-                        (meta.smNorm && allowedCodes.has(meta.smNorm)) ||
-                        (meta.srNorm && allowedCodes.has(meta.srNorm)) ||
-                        (meta.smRaw && allowedNames.has(meta.smRaw)) ||
-                        (meta.srRaw && allowedNames.has(meta.srRaw));
-                    if (!matchRole) continue;
-                }
-
-                if (statusFilter !== "ALL" && effSts !== statusFilter) continue;
-                if (query && !meta.blob.includes(query) && !effSts.toLowerCase().includes(query)) continue;
-
-                filtered.push(p);
-            }
-
-            document.getElementById('policyTotalCountBadge').innerText = filtered.length.toLocaleString();
-
-            const totalPages = Math.max(1, Math.ceil(filtered.length / POLICIES_PER_PAGE));
-            if (currentPolicyPage > totalPages) currentPolicyPage = totalPages;
-            const startIdx = (currentPolicyPage - 1) * POLICIES_PER_PAGE;
-            const pageSlice = filtered.slice(startIdx, startIdx + POLICIES_PER_PAGE);
-
-            const tbody = document.getElementById('policyHolderTableBody');
-            if (pageSlice.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-500 font-bold">${livePolicies.length === 0 ? 'Koi Policy Holder record nahi mila. Upar "Import Excel (.xlsx)" button se apni file load karein ya "Live Sync" dabayein.' : `Is filter/team ke liye koi matching policy nahi mili (Kul ${livePolicies.length} policies load hain).`}</td></tr>`;
-            } else {
-                tbody.innerHTML = pageSlice.map((p, idx) => {
-                    const sts = getEffectivePolicyStatus(p);
-                    const autoLapsed = isPolicyAutoLapsed(p);
-                    const stsBadge = sts === 'INF' ? 'bg-emerald-100 text-emerald-800' :
-                                     sts === 'LAP' ? 'bg-red-100 text-red-800' :
-                                     sts === 'DTH' ? 'bg-red-100 text-red-800' :
-                                     sts === 'SUR' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800';
-                    return `
-                        <tr class="${sts === 'LAP' ? 'bg-red-50/40 hover:bg-red-50' : 'hover:bg-slblue-50/50'}">
-                            <td class="p-2 border-r text-center font-bold text-slate-600">${p.srNo || (startIdx + idx + 1)}</td>
-                            <td class="p-2 border-r font-mono font-extrabold text-slblue-900 whitespace-nowrap">${p.policyNo}</td>
-                            <td class="p-2 border-r font-semibold text-slate-900">${p.nameFather}</td>
-                            <td class="p-2 border-r text-right font-bold">${Number(p.sumAss || 0).toLocaleString()}</td>
-                            <td class="p-2 border-r text-right font-bold text-emerald-700">${Number(p.prem || 0).toLocaleString()}</td>
-                            <td class="p-2 border-r text-center font-mono whitespace-nowrap">${p.riskDate || ''}</td>
-                            <td class="p-2 border-r text-center font-mono whitespace-nowrap">${p.nextDue || ''}</td>
-                            <td class="p-2 border-r text-center font-mono font-bold">${p.sm || ''}</td>
-                            <td class="p-2 border-r text-center font-mono font-bold">${p.sr || ''}</td>
-                            <td class="p-2 border-r font-mono whitespace-nowrap">${p.mobile || ''}</td>
-                            <td class="p-2 border-r text-center"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${stsBadge}">${sts}${autoLapsed ? ' (AUTO)' : ''}</span></td>
-                            ${isAdmin ? `
-                            <td class="p-2 text-center no-print whitespace-nowrap space-x-1">
-                                <button onclick="openPolicyModal('${p.policyNo}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteSinglePolicy('${p.policyNo}')" class="crystal-btn crystal-red px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
-                            </td>` : ''}
-                        </tr>`;
-                }).join('');
-            }
-
-            document.getElementById('policyPaginationInfo').innerText = filtered.length
-                ? `Showing ${startIdx + 1} to ${Math.min(startIdx + POLICIES_PER_PAGE, filtered.length)} of ${filtered.length} policies`
-                : `Showing 0 policies`;
-
-            const pagBtns = document.getElementById('policyPaginationButtons');
-            pagBtns.innerHTML = `
-                <button onclick="renderPolicyHolderTable(${Math.max(1, currentPolicyPage - 1)})" ${currentPolicyPage === 1 ? 'disabled' : ''} class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg text-xs font-bold disabled:opacity-40">Prev</button>
-                <span class="px-3 py-1 text-xs font-extrabold text-slblue-900">Page ${currentPolicyPage} / ${totalPages}</span>
-                <button onclick="renderPolicyHolderTable(${Math.min(totalPages, currentPolicyPage + 1)})" ${currentPolicyPage === totalPages ? 'disabled' : ''} class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg text-xs font-bold disabled:opacity-40">Next</button>
-            `;
-        };
-
-        window.addEventListener('DOMContentLoaded', () => {
-            renderRollingBanner();
-            renderPublicDownloads();
-            if (!rollingTimer) {
-                rollingTimer = setInterval(nextRollingSlide, 5000);
-            }
-        });
-
     </script>
     <style>
         body {
@@ -549,7 +117,7 @@
             table { font-size: 10px !important; page-break-inside: auto; }
             tr { page-break-inside: avoid; page-break-after: auto; }
         }
-    
+
         /* Public portal opens freely; Admin actions & protected tabs require Admin login */
         #loginOverlay.hidden {
             display: none !important;
@@ -558,9 +126,6 @@
             position: fixed !important;
             inset: 0 !important;
             z-index: 99999 !important;
-        }
-        #loginOverlay.hidden {
-            display: none !important;
         }
     </style>
 </head>
@@ -575,13 +140,24 @@
         <div class="flex items-center space-x-3 text-[10px] text-blue-200">
             <span><kbd class="bg-slblue-800 px-1.5 py-0.5 rounded border border-slblue-600 text-white font-mono">F10</kbd> Online Save</span>
             <span><kbd class="bg-slblue-800 px-1.5 py-0.5 rounded border border-slblue-600 text-white font-mono">F9</kbd> PDF Print View</span>
-            <button onclick="openCloudConfigModal()" class="text-slgold hover:underline font-bold"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Cloud Link Setup</button>
+            <button type="button" onclick="openCloudConfigModal()" class="text-slgold hover:underline font-bold"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Cloud Link Setup</button>
+        </div>
+    </div>
+
+    <!-- TOAST / MESSAGE BANNER (NON-BLOCKING REPLACEMENT FOR ALERTS) -->
+    <div id="portalToast" class="hidden fixed bottom-5 right-5 z-[999999] max-w-md crystal-card border-l-4 border-slgold rounded-2xl p-4 shadow-2xl no-print">
+        <div class="flex items-start justify-between gap-3">
+            <p id="portalToastText" class="text-xs font-extrabold text-slblue-950 whitespace-pre-line"></p>
+            <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-700 text-xs font-bold"><i class="fa-solid fa-xmark"></i></button>
         </div>
     </div>
 
     <!-- SECURITY LOGIN / SIGNUP / FORGOT PASSWORD LOCK SCREEN -->
-    <div id="loginOverlay" class="fixed inset-0 bg-gradient-to-br from-slblue-950 via-slblue-900 to-slate-900 z-[100] flex items-center justify-center p-4 overflow-y-auto">
-        <div class="crystal-card rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border-t-4 border-slgold space-y-5 my-auto">
+    <div id="loginOverlay" class="hidden bg-gradient-to-br from-slblue-950 via-slblue-900 to-slate-900 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="crystal-card rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border-t-4 border-slgold space-y-5 my-auto relative">
+            <button type="button" onclick="closeLoginModal()" aria-label="Close Login" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
             <div class="text-center space-y-1.5">
                 <div class="w-16 h-16 rounded-2xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-2xl shadow-lg mx-auto">
                     SL
@@ -695,14 +271,17 @@
             </div>
             
             <div class="flex items-center space-x-2">
-                <span id="loggedInBadge" class="hidden md:inline-block bg-slblue-800/80 border border-slblue-600 text-slgold text-[11px] font-bold px-3 py-1.5 rounded-xl">ADMIN MODE</span>
-                <button onclick="syncFromCloud(true)" class="crystal-btn crystal-emerald text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="Refresh Live Data">
+                <span id="loggedInBadge" class="hidden md:inline-block bg-slblue-800/80 border border-slblue-600 text-slgold text-[11px] font-bold px-3 py-1.5 rounded-xl">PUBLIC / ADMIN PORTAL</span>
+                <button type="button" onclick="syncFromCloud(true)" class="crystal-btn crystal-emerald text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="Refresh Live Data">
                     <i class="fa-solid fa-arrows-rotate"></i><span class="hidden sm:inline">Live Sync</span>
                 </button>
-                <button onclick="triggerPdfPrintView()" class="crystal-btn crystal-gold text-xs font-extrabold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="PDF Print View (F9)">
+                <button type="button" onclick="triggerPdfPrintView()" class="crystal-btn crystal-gold text-xs font-extrabold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="PDF Print View (F9)">
                     <i class="fa-solid fa-file-pdf"></i><span class="hidden sm:inline">PDF Print (F9)</span>
                 </button>
-                <button onclick="logoutPortal()" class="crystal-btn crystal-red text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="Logout">
+                <button type="button" id="btnHeaderLogin" onclick="openAdminLoginPrompt()" class="crystal-btn crystal-blue text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="Login">
+                    <i class="fa-solid fa-right-to-bracket"></i><span>Login</span>
+                </button>
+                <button type="button" id="btnHeaderLogout" onclick="logoutPortal()" class="hidden crystal-btn crystal-red text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="Logout">
                     <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
                 </button>
             </div>
@@ -713,28 +292,28 @@
     <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm sticky top-0 z-30 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 py-2">
             <div class="flex flex-wrap gap-1.5" id="navTabsContainer">
-                <button onclick="switchMainTab('areaHierarchy')" id="btn-tab-areaHierarchy" class="admin-only crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" onclick="switchMainTab('areaHierarchy')" id="btn-tab-areaHierarchy" class="admin-only crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                     <i class="fa-solid fa-sitemap"></i><span>01. Business &amp; AM Hierarchy</span>
                 </button>
-                <button onclick="switchMainTab('ssmHierarchy')" id="btn-tab-ssmHierarchy" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" onclick="switchMainTab('ssmHierarchy')" id="btn-tab-ssmHierarchy" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                     <i class="fa-solid fa-user-tie"></i><span>02. SSM Units</span>
                 </button>
-                <button onclick="switchMainTab('smHierarchy')" id="btn-tab-smHierarchy" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" onclick="switchMainTab('smHierarchy')" id="btn-tab-smHierarchy" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                     <i class="fa-solid fa-users-gear"></i><span>03. SM Teams</span>
                 </button>
-                <button onclick="switchMainTab('srPersonal')" id="btn-tab-srPersonal" class="hidden crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" onclick="switchMainTab('srPersonal')" id="btn-tab-srPersonal" class="hidden crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                     <i class="fa-solid fa-user"></i><span>My Business Report</span>
                 </button>
-                <button onclick="switchMainTab('newBusinessEntry')" id="btn-tab-newBusinessEntry" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" onclick="switchMainTab('newBusinessEntry')" id="btn-tab-newBusinessEntry" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                     <i class="fa-solid fa-file-circle-plus text-emerald-600"></i><span>04. New Business Entry</span>
                 </button>
-                <button onclick="switchMainTab('addWorker')" id="btn-tab-addWorker" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" onclick="switchMainTab('addWorker')" id="btn-tab-addWorker" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                     <i class="fa-solid fa-user-plus text-slblue-700"></i><span>05. Add Worker</span>
                 </button>
-                <button onclick="switchMainTab('policyHolders')" id="btn-tab-policyHolders" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" onclick="switchMainTab('policyHolders')" id="btn-tab-policyHolders" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                     <i class="fa-solid fa-folder-open text-amber-600"></i><span>06. Policy Holder Record</span>
                 </button>
-                <button onclick="switchMainTab('adminPasswords')" id="btn-tab-adminPasswords" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                <button type="button" onclick="switchMainTab('adminPasswords')" id="btn-tab-adminPasswords" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                     <i class="fa-solid fa-key text-purple-700"></i><span>07. Passwords &amp; Cloud</span>
                 </button>
             </div>
@@ -845,13 +424,12 @@
                     <p class="text-[11px] text-slate-500">Kisi bhi SSM, SM ya SR ka Name ya Code likh kar foran search aur filter karein.</p>
                 </div>
                 <div class="flex items-center gap-2 sm:w-96">
-                    <input type="text" id="hierarchySearchInput" oninput="handleHierarchySearchChange()" placeholder="Search SSM, SM, SR by Name or Code..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-slblue-700">
+                    <input type="text" id="hierarchySearchInput" oninput="debouncedHierarchySearch()" placeholder="Search SSM, SM, SR by Name or Code..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-slblue-700">
                     <button type="button" onclick="clearHierarchySearch()" class="crystal-btn crystal-glass-light px-3 py-2 rounded-xl text-xs font-bold">Clear</button>
                 </div>
             </div>
             <div id="hierarchySearchResultsBox" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2"></div>
         </section>
-
 
         <!-- AM HIERARCHY & BUSINESS SUMMARY CARDS -->
         <div id="businessStatsOverview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
@@ -861,7 +439,7 @@
                         <p class="text-[11px] font-bold uppercase text-slate-500">AM Area For The Month</p>
                         <h3 id="statMonthFyp" class="text-xl font-black text-slblue-800 mt-1">Rs. 0</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-blue flex items-center justify-center">
+                    <div class="w-11 h-11 rounded-2xl crystal-blue text-white flex items-center justify-center">
                         <i class="fa-solid fa-sack-dollar"></i>
                     </div>
                 </div>
@@ -874,7 +452,7 @@
                         <p class="text-[11px] font-bold uppercase text-slate-500">AM Area Up To Year (YTD)</p>
                         <h3 id="statYtdFyp" class="text-xl font-black text-emerald-700 mt-1">Rs. 0</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-emerald flex items-center justify-center">
+                    <div class="w-11 h-11 rounded-2xl crystal-emerald text-white flex items-center justify-center">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                 </div>
@@ -887,7 +465,7 @@
                         <p class="text-[11px] font-bold uppercase text-slate-500">Area 7203 Hierarchy</p>
                         <h3 id="statCadreCounts" class="text-lg font-black text-purple-800 mt-1">0 SSM | 0 SM</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-purple flex items-center justify-center">
+                    <div class="w-11 h-11 rounded-2xl crystal-purple text-white flex items-center justify-center">
                         <i class="fa-solid fa-sitemap"></i>
                     </div>
                 </div>
@@ -895,7 +473,7 @@
             </div>
 
             <div class="crystal-card p-5 rounded-2xl flex flex-col justify-center space-y-2">
-                <button onclick="triggerPdfPrintView()" class="w-full crystal-btn crystal-blue font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2">
+                <button type="button" onclick="triggerPdfPrintView()" class="w-full crystal-btn crystal-blue font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2">
                     <i class="fa-solid fa-file-pdf text-sm"></i>
                     <span>PDF Print View (F9)</span>
                 </button>
@@ -929,10 +507,10 @@
                         <p class="text-xs text-slate-500">AM, SSM, SM aur SRs ka For The Month aur Up To Year business aur Policy Nos. auto-calculate ho kar show ho rahe hain.</p>
                     </div>
                     <div class="flex space-x-2">
-                        <button onclick="switchMainTab('newBusinessEntry')" class="crystal-btn crystal-emerald px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                        <button type="button" onclick="switchMainTab('newBusinessEntry')" class="crystal-btn crystal-emerald px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                             <i class="fa-solid fa-plus"></i><span>New Business Entry</span>
                         </button>
-                        <button onclick="triggerPdfPrintView()" class="crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                        <button type="button" onclick="triggerPdfPrintView()" class="crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                             <i class="fa-solid fa-print"></i><span>PDF Print (F9)</span>
                         </button>
                     </div>
@@ -1063,7 +641,7 @@
                         <h2 class="text-lg font-extrabold text-slate-900">My Personal Business Report (Read-Only)</h2>
                         <p class="text-xs text-slate-500">Aap ka apna mahana aur salana (Up To Year) business record.</p>
                     </div>
-                    <button onclick="triggerPdfPrintView()" class="crystal-btn crystal-blue px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                    <button type="button" onclick="triggerPdfPrintView()" class="crystal-btn crystal-blue px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                         <i class="fa-solid fa-file-pdf"></i><span>PDF Print (F9)</span>
                     </button>
                 </div>
@@ -1227,20 +805,20 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <input type="file" id="excelPolicyInput" accept=".xlsx,.xls,.csv" onchange="handleExcelPolicyImport(event)" class="hidden">
-                        <button onclick="document.getElementById('excelPolicyInput').click()" class="admin-only crystal-btn crystal-emerald px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                        <button type="button" onclick="document.getElementById('excelPolicyInput').click()" class="admin-only crystal-btn crystal-emerald px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                             <i class="fa-solid fa-file-excel"></i><span>Import Excel (.xlsx)</span>
                         </button>
 
                         <input type="file" id="wordPolicyInput" accept=".docx" onchange="handleWordPolicyImport(event)" class="hidden">
-                        <button onclick="document.getElementById('wordPolicyInput').click()" class="admin-only crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                        <button type="button" onclick="document.getElementById('wordPolicyInput').click()" class="admin-only crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                             <i class="fa-solid fa-file-word"></i><span>Import MS Word (.docx)</span>
                         </button>
 
-                        <button onclick="openPolicyModal()" class="admin-only crystal-btn crystal-gold px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center space-x-1.5">
+                        <button type="button" onclick="openPolicyModal()" class="admin-only crystal-btn crystal-gold px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center space-x-1.5">
                             <i class="fa-solid fa-plus"></i><span>Add Policy</span>
                         </button>
 
-                        <button onclick="triggerPdfPrintView()" class="crystal-btn crystal-purple px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
+                        <button type="button" onclick="triggerPdfPrintView()" class="crystal-btn crystal-purple px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
                             <i class="fa-solid fa-print"></i><span>PDF Print (F9)</span>
                         </button>
                     </div>
@@ -1368,7 +946,7 @@
         <div class="crystal-card rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border-t-4 border-slblue-700">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 class="font-black text-slblue-950 text-sm uppercase" id="editModalTitle">Complete Edit Form</h3>
-                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form onsubmit="handleSaveEditModal(event)" class="space-y-3.5">
                 <input type="hidden" id="editOldCode">
@@ -1465,7 +1043,7 @@
         <div class="crystal-card rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 border-t-4 border-slgold max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 class="font-black text-slblue-950 text-sm uppercase" id="policyModalTitle">Policy Holder Record Form</h3>
-                <button onclick="closePolicyModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closePolicyModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form onsubmit="handleSaveSinglePolicy(event)" class="space-y-3">
                 <input type="hidden" id="polOldPolicyNo">
@@ -1533,21 +1111,40 @@
         <div class="crystal-card rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-black text-sm text-slblue-950 uppercase">Google Sheets Cloud URL</h3>
-                <button onclick="document.getElementById('cloudConfigModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="document.getElementById('cloudConfigModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <p class="text-xs text-slate-600">Apna Google Apps Script Web App URL yahan paste karein:</p>
             <input type="url" id="quickCloudUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono">
-            <button onclick="saveQuickCloudUrl()" class="w-full crystal-btn crystal-blue py-2.5 rounded-xl text-xs font-extrabold uppercase">Save &amp; Connect Live</button>
+            <button type="button" onclick="saveQuickCloudUrl()" class="w-full crystal-btn crystal-blue py-2.5 rounded-xl text-xs font-extrabold uppercase">Save &amp; Connect Live</button>
         </div>
     </div>
 
     <!-- CORE APPLICATION SCRIPT -->
     <script>
         // =========================================================================
-        // 1. GOOGLE APPS SCRIPT CLOUD ENDPOINT (PASTE YOUR /exec URL BELOW)
+        // TOAST HELPER (NO alert() OR confirm() CALLS)
+        // =========================================================================
+        let _toastTimer = null;
+        function showToast(msg, duration = 4200) {
+            const box = document.getElementById('portalToast');
+            const txt = document.getElementById('portalToastText');
+            if (!box || !txt) return;
+            txt.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(_toastTimer);
+            _toastTimer = setTimeout(() => box.classList.add('hidden'), duration);
+        }
+        function hideToast() {
+            const box = document.getElementById('portalToast');
+            if (box) box.classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 1. GOOGLE APPS SCRIPT CLOUD ENDPOINT
         // =========================================================================
         const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbxtp69sbxaeoLoGPmIy7MPdRtFTMqk0mAMFVnbblbUrvY5HR2uvSNhsrvKSBRHyPO75/exec";
-const CLOUD_SYNC_KEY = "area_7203_master_state";
+        const CLOUD_SYNC_KEY = "area_7203_master_state";
+
         function getCloudUrl() {
             const raw = (document.getElementById('cloudWebAppUrlInput')?.value || DEFAULT_CLOUD_API_URL || "").trim();
             if (!raw || raw.includes("YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN")) return "";
@@ -1771,16 +1368,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             });
         }
 
-        function buildMasterSnapshot() {
-            return {
-                workers: liveWorkers,
-                business: liveBusiness,
-                policies: livePolicies,
-                users: liveUsers,
-                updatedAt: new Date().toISOString()
-            };
-        }
-
         function parseSnapshotPayload(raw) {
             if (!raw) return null;
             if (typeof raw === "string") {
@@ -1816,22 +1403,21 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
         function setCloudIndicator(state, text) {
             const dot = document.getElementById('cloudStatusDot');
             const label = document.getElementById('cloudStatusText');
-            label.innerText = text;
-            dot.className = "w-2.5 h-2.5 rounded-full " + (
-                state === "online" ? "bg-emerald-400" :
-                state === "syncing" ? "bg-amber-400 animate-ping" : "bg-sky-400"
-            );
+            if (label) label.innerText = text;
+            if (dot) {
+                dot.className = "w-2.5 h-2.5 rounded-full " + (
+                    state === "online" ? "bg-emerald-400" :
+                    state === "syncing" ? "bg-amber-400 animate-ping" : "bg-sky-400"
+                );
+            }
         }
 
         const POLICY_CHUNK_SIZE = 500;
         const IDB_DB_NAME = "StateLifeArea7203Cache";
         const IDB_STORE_NAME = "snapshots";
 
-        // =========================================================================
-        // INSTANT INDEXEDDB CACHE (0.1s Load for 6,408+ Policies on PC & Mobile)
-        // =========================================================================
         function openCacheDb() {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
                 if (!window.indexedDB) return resolve(null);
                 const req = indexedDB.open(IDB_DB_NAME, 1);
                 req.onupgradeneeded = (e) => {
@@ -1877,7 +1463,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
         }
 
-        // Fast Search Meta Cache
         let _policyCacheRef = null;
         let _policySearchCache = new Map();
 
@@ -1930,8 +1515,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
         }
 
-        // Smart Single/Few Batch Save: Only saves the modified chunk(s) + master metadata!
-        // Works with your EXISTING Google Apps Script doGet/doPost without uploading all 17 batches!
         async function pushAffectedPolicyChunksToCloud(affectedIndices = [0], customMessage = "Policy Saved & Synced") {
             await saveSnapshotToLocalCache();
             const url = getCloudUrl();
@@ -1943,7 +1526,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 const validIndices = [...new Set(affectedIndices.filter(i => i >= 0 && i < totalChunks))];
                 if (validIndices.length === 0) validIndices.push(0);
 
-                // Upload only the changed batch(es) first
                 for (const idx of validIndices) {
                     const chunkSlice = livePolicies.slice(idx * POLICY_CHUNK_SIZE, (idx + 1) * POLICY_CHUNK_SIZE);
                     const chunkRes = await postJsonToCloud(url, {
@@ -1956,7 +1538,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     }
                 }
 
-                // Update master metadata count & timestamp
                 const metaSnapshot = {
                     workers: liveWorkers,
                     business: liveBusiness,
@@ -1984,7 +1565,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
         }
 
-        // Full save (used for Excel/Word bulk import or worker/business updates)
         async function pushStateToCloud(customMessage = "Online Live Sync Active (Google Sheets)", includePolicies = false) {
             await saveSnapshotToLocalCache();
             const url = getCloudUrl();
@@ -2086,7 +1666,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             if (isSyncInProgress) return;
             isSyncInProgress = true;
 
-            // 1. Load Instant Local IndexedDB Cache first so screen opens in 0.1s!
             if (livePolicies.length === 0) {
                 const cached = await loadSnapshotFromLocalCache();
                 if (cached && Array.isArray(cached.policies) && cached.policies.length > 0) {
@@ -2129,20 +1708,20 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
                     setCloudIndicator("online", `Live Sync Ready — Policies: ${livePolicies.length}`);
                     if (showAlert) {
-                        alert(`✅ Google Sheet se data sync ho gaya! (Policies: ${livePolicies.length})`);
+                        showToast(`✅ Google Sheet se data sync ho gaya! (Policies: ${livePolicies.length})`);
                     }
                 } else {
                     if (liveWorkers.length === 0) loadSeedIntoMemory();
                     setCloudIndicator("online", "Connected — Initial data upload karne ke liye button dabayein");
                     renderActiveView();
-                    if (showAlert) alert("ℹ️ Google Sheet abhi khali hai. 'Upload Area 7203 Data to Cloud' dabayein.");
+                    if (showAlert) showToast("ℹ️ Google Sheet abhi khali hai. 'Upload Area 7203 Data to Cloud' dabayein.");
                 }
             } catch (err) {
                 console.error("Cloud GET error:", err);
                 if (liveWorkers.length === 0) loadSeedIntoMemory();
                 setCloudIndicator("offline", livePolicies.length > 0 ? `Offline Cache Active — Policies: ${livePolicies.length}` : "Slow Network — 'Live Sync' dabayein");
                 renderActiveView();
-                if (showAlert) alert(`❌ Google Sheet se data load nahi ho saka: ${err.message || err}`);
+                if (showAlert) showToast(`❌ Google Sheet se data load nahi ho saka: ${err.message || err}`);
             } finally {
                 isSyncInProgress = false;
             }
@@ -2167,21 +1746,25 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
         async function seedDefaultHierarchyToCloud() {
             const url = getCloudUrl();
             if (!url) {
-                alert("⚠️ Pehle Google Apps Script Web App URL paste karein!");
+                showToast("⚠️ Pehle Google Apps Script Web App URL paste karein!");
                 return;
             }
             if (liveWorkers.length === 0) loadSeedIntoMemory();
             const res = await pushStateToCloud("Area 7203 Data Uploaded to Google Sheet");
             if (res && res.ok) {
-                alert("✅ Area 7203 Hierarchy & Business data Google Sheet mein save ho gaya hai!");
+                showToast("✅ Area 7203 Hierarchy & Business data Google Sheet mein save ho gaya hai!");
             } else {
-                alert("❌ Cloud upload mein masla aya. Deployment settings check karein.");
+                showToast("❌ Cloud upload mein masla aya. Deployment settings check karein.");
             }
         }
 
         // =========================================================================
         // 4. AUTHENTICATION & ROLE PERMISSIONS
         // =========================================================================
+        function closeLoginModal() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+        }
+
         function switchAuthTab(tab) {
             ['login', 'signup', 'forgot'].forEach(t => {
                 const form = document.getElementById('form-' + t);
@@ -2211,7 +1794,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 if (cached) applySnapshotData(cached);
             }
 
-            // Custom cloud-updated user check
             const customUser = liveUsers.find(usr =>
                 (String(usr.code).toLowerCase() === u.toLowerCase() || String(usr.email || '').toLowerCase() === u.toLowerCase()) &&
                 String(usr.password) === p
@@ -2223,7 +1805,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 return;
             }
 
-            // Default Admin Login
             if (u.toLowerCase() === "talib7203" && p === "statelife123") {
                 currentUserSession = { role: "ADMIN", code: "7203", name: "USTAD TALIB HUSSAIN" };
                 document.getElementById('loginOverlay').classList.add('hidden');
@@ -2231,7 +1812,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 return;
             }
 
-            // Default Field Worker Login (Code + 12345)
             if (p === "12345") {
                 const worker = liveWorkers.find(w => String(w.code).trim() === u);
                 if (worker) {
@@ -2286,10 +1866,29 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
         }
 
         function applyRolePermissions() {
-            document.body.classList.add('logged-in');
-            if (!currentUserSession) return;
-            const role = currentUserSession.role;
             const badge = document.getElementById('loggedInBadge');
+            const btnLogin = document.getElementById('btnHeaderLogin');
+            const btnLogout = document.getElementById('btnHeaderLogout');
+
+            if (!currentUserSession) {
+                document.body.classList.remove('logged-in');
+                if (badge) badge.innerText = "PUBLIC PORTAL";
+                if (btnLogin) btnLogin.classList.remove('hidden');
+                if (btnLogout) btnLogout.classList.add('hidden');
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+                document.getElementById('btn-tab-ssmHierarchy').classList.remove('hidden');
+                document.getElementById('btn-tab-smHierarchy').classList.remove('hidden');
+                document.getElementById('btn-tab-srPersonal').classList.add('hidden');
+                switchMainTab('ssmHierarchy');
+                renderPublicDownloads();
+                return;
+            }
+
+            document.body.classList.add('logged-in');
+            if (btnLogin) btnLogin.classList.add('hidden');
+            if (btnLogout) btnLogout.classList.remove('hidden');
+
+            const role = currentUserSession.role;
             const isAdmin = role === 'ADMIN';
 
             document.querySelectorAll('.admin-only').forEach(el => {
@@ -2322,19 +1921,29 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     switchMainTab('srPersonal');
                 }
             }
+            renderPublicDownloads();
         }
 
         function logoutPortal() {
-            document.body.classList.remove('logged-in');
             currentUserSession = null;
-            document.getElementById('loginOverlay').classList.remove('hidden');
             document.getElementById('loginPass').value = '';
+            const mediaPanel = document.getElementById('adminMediaManagerPanel');
+            if (mediaPanel) mediaPanel.classList.add('hidden');
+            applyRolePermissions();
+            showToast("Logged out to Public Portal view.");
         }
 
         // =========================================================================
         // 5. NAVIGATION & SHORTCUTS (F10 = SAVE, F9 = PDF PRINT)
         // =========================================================================
         function switchMainTab(tabId) {
+            const adminOnlyTabs = ['areaHierarchy', 'newBusinessEntry', 'addWorker', 'adminPasswords'];
+            const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
+            if (adminOnlyTabs.includes(tabId) && !isAdmin) {
+                openAdminLoginPrompt();
+                return;
+            }
+
             activeTab = tabId;
             document.querySelectorAll('.portal-view').forEach(el => el.classList.add('hidden'));
             const target = document.getElementById('view-' + tabId);
@@ -2493,8 +2102,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     <td class="p-2.5 border-r text-right font-bold text-emerald-700">${formatCurrency(s.ytdFyp)}</td>
                     <td class="p-2.5 border-r text-center font-bold">${s.ytdPol}</td>
                     <td class="p-2.5 text-center no-print space-x-1">
-                        <button onclick="openEditModal('${s.code}')" class="crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
-                        <button onclick="deleteWorkerRecord('${s.code}')" class="crystal-btn crystal-red px-2 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" onclick="openEditModal('${s.code}')" class="crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
+                        <button type="button" onclick="deleteWorkerRecord('${s.code}')" class="crystal-btn crystal-red px-2 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `).join('');
@@ -2510,8 +2119,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     <td class="p-2.5 border-r text-right font-bold text-emerald-700">${formatCurrency(m.ytdFyp)}</td>
                     <td class="p-2.5 border-r text-center font-bold">${m.ytdPol}</td>
                     <td class="p-2.5 text-center no-print space-x-1">
-                        <button onclick="openEditModal('${m.code}')" class="crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
-                        <button onclick="deleteWorkerRecord('${m.code}')" class="crystal-btn crystal-red px-2 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" onclick="openEditModal('${m.code}')" class="crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
+                        <button type="button" onclick="deleteWorkerRecord('${m.code}')" class="crystal-btn crystal-red px-2 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `).join('');
@@ -2528,8 +2137,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     <td class="p-2.5 border-r text-center font-bold">${r.ytdPol}</td>
                     <td class="p-2.5 border-r font-mono text-[10px] text-slate-600">${r.policyNos || '-'}</td>
                     <td class="p-2.5 text-center no-print space-x-1">
-                        <button onclick="openEditModal('${r.code}')" class="crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
-                        <button onclick="deleteWorkerRecord('${r.code}')" class="crystal-btn crystal-red px-2 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" onclick="openEditModal('${r.code}')" class="crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i> Edit</button>
+                        <button type="button" onclick="deleteWorkerRecord('${r.code}')" class="crystal-btn crystal-red px-2 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `).join('');
@@ -2537,7 +2146,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
         function renderSsmUnitsHierarchy(month, year) {
             const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
-            const ssms = liveWorkers.filter(w => w.role === 'SSM' && (isAdmin || String(w.code) === String(currentUserSession.code)));
+            const isScopedRole = currentUserSession && !isAdmin && currentUserSession.role === 'SSM';
+            const ssms = liveWorkers.filter(w => w.role === 'SSM' && (!isScopedRole || String(w.code) === String(currentUserSession.code)));
             const container = document.getElementById('ssmCardsContainer');
 
             container.innerHTML = ssms.map(ssm => {
@@ -2565,7 +2175,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                                 <td class="p-2 border-r text-center font-bold">${srSt.monthPol}</td>
                                 <td class="p-2 border-r text-right font-bold text-emerald-700">${formatCurrency(srSt.ytdFyp)}</td>
                                 <td class="p-2 border-r text-center font-bold">${srSt.ytdPol}</td>
-                                ${isAdmin ? `<td class="p-2 text-center no-print"><button onclick="openEditModal('${sr.code}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button></td>` : ''}
+                                ${isAdmin ? `<td class="p-2 text-center no-print"><button type="button" onclick="openEditModal('${sr.code}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button></td>` : ''}
                             </tr>`;
                     }).join('');
 
@@ -2581,7 +2191,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                             <td class="p-2.5 border-r text-center font-bold">${mPol}</td>
                             <td class="p-2.5 border-r text-right font-bold text-emerald-800">${formatCurrency(yFyp)}</td>
                             <td class="p-2.5 border-r text-center font-bold">${yPol}</td>
-                            ${isAdmin ? `<td class="p-2.5 text-center no-print"><button onclick="openEditModal('${sm.code}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button></td>` : ''}
+                            ${isAdmin ? `<td class="p-2.5 text-center no-print"><button type="button" onclick="openEditModal('${sm.code}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button></td>` : ''}
                         </tr>
                         ${srRows}`;
                 }).join('');
@@ -2627,7 +2237,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
 
         function renderSmTeamsHierarchy(month, year) {
             const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
-            const sms = liveWorkers.filter(w => w.role === 'SM' && (isAdmin || String(w.code) === String(currentUserSession.code)));
+            const isScopedRole = currentUserSession && !isAdmin && currentUserSession.role === 'SM';
+            const sms = liveWorkers.filter(w => w.role === 'SM' && (!isScopedRole || String(w.code) === String(currentUserSession.code)));
             const container = document.getElementById('smCardsContainer');
 
             container.innerHTML = sms.map(sm => {
@@ -2649,7 +2260,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                             <td class="p-2.5 border-r text-center font-bold">${srSt.monthPol}</td>
                             <td class="p-2.5 border-r text-right font-bold text-emerald-700">${formatCurrency(srSt.ytdFyp)}</td>
                             <td class="p-2.5 border-r text-center font-bold">${srSt.ytdPol}</td>
-                            ${isAdmin ? `<td class="p-2.5 text-center no-print"><button onclick="openEditModal('${sr.code}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button></td>` : ''}
+                            ${isAdmin ? `<td class="p-2.5 text-center no-print"><button type="button" onclick="openEditModal('${sr.code}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button></td>` : ''}
                         </tr>`;
                 }).join('');
 
@@ -2776,7 +2387,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             const pol = Number(document.getElementById('nbPol').value) || 0;
 
             if (!workerCode) {
-                alert("⚠️ Meharbani karke pehle Worker select karein!");
+                showToast("⚠️ Meharbani karke pehle Worker select karein!");
                 return;
             }
 
@@ -2802,19 +2413,15 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             document.getElementById('selectedYearFilter').value = year;
 
             const cloudRes = await pushStateToCloud("New Business Added & Synced to Google Sheet");
-            // Blank the entry fields so next FPR can be entered immediately without calculator
             document.getElementById('nbPolicyNo').value = '';
             document.getElementById('nbFyp').value = '';
             document.getElementById('nbPol').value = '1';
+            const warn = document.getElementById('nbDuplicateWarning');
+            if (warn) { warn.classList.add('hidden'); warn.innerText = ''; }
             updateNbWorkerPreview();
             const updatedSt = getWorkerDirectStats(workerCode, month, year);
-            alert(cloudRes.ok
-                ? `✅ Entry Jama (+) Ho Kar Google Sheet Mein Save Ho Gayi!
-
-Naya Total (${month} ${year}): ${formatCurrency(updatedSt.monthFyp)} (${updatedSt.monthPol} POL)
-Naya YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)
-
-Form ab khali (blank) hai — agli FPR seedha enter karein!`
+            showToast(cloudRes.ok
+                ? `✅ Entry Jama (+) Ho Kar Google Sheet Mein Save Ho Gayi!\nNaya Total (${month} ${year}): ${formatCurrency(updatedSt.monthFyp)} (${updatedSt.monthPol} POL)\nNaya YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`
                 : "✅ Business jama (+) ho gaya (Local preview mode).");
             document.getElementById('nbFyp').focus();
         }
@@ -2864,7 +2471,7 @@ Form ab khali (blank) hai — agli FPR seedha enter karein!`
             const year = document.getElementById('selectedYearFilter').value;
 
             if (liveWorkers.some(w => String(w.code) === code)) {
-                alert("⚠️ Yeh Worker Code pehle se mojood hai!");
+                showToast("⚠️ Yeh Worker Code pehle se mojood hai!");
                 return;
             }
 
@@ -2879,7 +2486,7 @@ Form ab khali (blank) hai — agli FPR seedha enter karein!`
             } else if (role === 'SR') {
                 const smCode = document.getElementById('regSmSelect').value;
                 if (!smCode) {
-                    alert("❌ Pehle Reporting SM select karein!");
+                    showToast("❌ Pehle Reporting SM select karein!");
                     return;
                 }
                 const sm = liveWorkers.find(w => String(w.code) === String(smCode));
@@ -2894,7 +2501,7 @@ Form ab khali (blank) hai — agli FPR seedha enter karein!`
 
             const cloudRes = await pushStateToCloud("New Worker Saved to Google Sheet");
             e.target.reset();
-            alert(cloudRes.ok ? "✅ Naya Worker Google Sheet mein save ho gaya!" : "✅ Worker add ho gaya!");
+            showToast(cloudRes.ok ? "✅ Naya Worker Google Sheet mein save ho gaya!" : "✅ Worker add ho gaya!");
             switchMainTab('areaHierarchy');
         }
 
@@ -3044,7 +2651,6 @@ Form ab khali (blank) hai — agli FPR seedha enter karein!`
                 }
             }
 
-            // Reset add fields blank for clean state
             document.getElementById('editAddFyp').value = '';
             document.getElementById('editAddPol').value = '';
             document.getElementById('editAddPolicyNo').value = '';
@@ -3053,17 +2659,14 @@ Form ab khali (blank) hai — agli FPR seedha enter karein!`
             closeEditModal();
             renderActiveView();
             const updatedSt = getWorkerDirectStats(newCode, month, year);
-            alert(`✅ Record Jama (+) Ho Kar Online Save Ho Gaya!
-
-${newName} (${month} ${year}): ${formatCurrency(updatedSt.monthFyp)} (${updatedSt.monthPol} POL)
-YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
+            showToast(`✅ Record Jama (+) Ho Kar Online Save Ho Gaya!\n${newName} (${month} ${year}): ${formatCurrency(updatedSt.monthFyp)} (${updatedSt.monthPol} POL)\nYTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
         }
 
         async function deleteWorkerRecord(code) {
-            if (!confirm(`⚠️ Kya aap waqai worker (${code}) ko delete karna chahte hain?`)) return;
             liveWorkers = liveWorkers.filter(w => String(w.code) !== String(code));
             await pushStateToCloud("Worker Deleted & Synced");
             renderActiveView();
+            showToast(`🗑️ Worker (${code}) delete aur sync ho gaya.`);
         }
 
         function handleDeleteFromEditModal() {
@@ -3123,22 +2726,19 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                     }
 
                     if (parsedPolicies.length === 0) {
-                        alert("❌ Excel file mein koi valid policy row nahi mili.");
+                        showToast("❌ Excel file mein koi valid policy row nahi mili.");
                         return;
                     }
 
-                    const replaceMode = confirm(`✅ Excel se ${parsedPolicies.length} policies read ho gayi hain!\n\nOK dabayein: Purana Policy Record replace karke yeh nayi list save karein.\nCancel dabayein: Maujooda list ke neeche shamil (Append) karein.`);
-                    if (replaceMode) livePolicies = parsedPolicies;
-                    else livePolicies = livePolicies.concat(parsedPolicies);
-
+                    livePolicies = parsedPolicies;
                     renderPolicyHolderTable(1);
                     _policyCacheRef = null;
                     const cloudRes = await pushStateToCloud("Policies Imported to Google Sheet", true);
-                    alert(cloudRes.ok
+                    showToast(cloudRes.ok
                         ? `✅ Tamam ${parsedPolicies.length} policies Google Sheet mein save ho gayi hain!`
                         : `✅ ${parsedPolicies.length} policies load ho gayi hain! Online save ke liye Web App URL add karein.`);
                 } catch (err) {
-                    alert("❌ Excel import error: " + err.message);
+                    showToast("❌ Excel import error: " + err.message);
                 }
                 event.target.value = '';
             };
@@ -3178,7 +2778,7 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                     });
 
                     if (parsedPolicies.length === 0) {
-                        alert("❌ MS Word file mein 11-column policy table nahi mili.");
+                        showToast("❌ MS Word file mein 11-column policy table nahi mili.");
                         return;
                     }
 
@@ -3186,13 +2786,458 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                     renderPolicyHolderTable(1);
                     _policyCacheRef = null;
                     await pushStateToCloud("Word Policies Synced", true);
-                    alert(`✅ MS Word se ${parsedPolicies.length} policy records import aur online save ho gaye!`);
+                    showToast(`✅ MS Word se ${parsedPolicies.length} policy records import aur online save ho gaye!`);
                 } catch (err) {
-                    alert("❌ MS Word import error: " + err.message);
+                    showToast("❌ MS Word import error: " + err.message);
                 }
                 event.target.value = '';
             };
             reader.readAsArrayBuffer(file);
+        }
+
+        function openPolicyModal(policyNo = null) {
+            const p = policyNo ? livePolicies.find(x => String(x.policyNo) === String(policyNo)) : null;
+            document.getElementById('polOldPolicyNo').value = p ? p.policyNo : "";
+            document.getElementById('polSrNo').value = p ? p.srNo : (livePolicies.length + 1);
+            document.getElementById('polNumber').value = p ? p.policyNo : "";
+            document.getElementById('polNameFather').value = p ? p.nameFather : "";
+            document.getElementById('polSumAss').value = p ? p.sumAss : 0;
+            document.getElementById('polPrem').value = p ? p.prem : 0;
+            document.getElementById('polRiskDate').value = p ? p.riskDate : "";
+            document.getElementById('polNextDue').value = p ? p.nextDue : "";
+            document.getElementById('polSm').value = p ? p.sm : "";
+            document.getElementById('polSr').value = p ? p.sr : "";
+            document.getElementById('polMobile').value = p ? p.mobile : "";
+            document.getElementById('polSts').value = p ? p.sts : "INF";
+            const warn = document.getElementById('polDuplicateWarning');
+            if (warn) { warn.classList.add('hidden'); warn.innerText = ''; }
+            document.getElementById('policyModal').classList.remove('hidden');
+        }
+
+        function closePolicyModal() {
+            document.getElementById('policyModal').classList.add('hidden');
+        }
+
+        async function handleSaveSinglePolicy(e) {
+            e.preventDefault();
+            const oldPolicyNo = document.getElementById('polOldPolicyNo').value;
+            const record = {
+                srNo: Number(document.getElementById('polSrNo').value) || (livePolicies.length + 1),
+                policyNo: document.getElementById('polNumber').value.trim(),
+                nameFather: document.getElementById('polNameFather').value.trim().toUpperCase(),
+                sumAss: Number(document.getElementById('polSumAss').value) || 0,
+                prem: Number(document.getElementById('polPrem').value) || 0,
+                riskDate: document.getElementById('polRiskDate').value.trim(),
+                nextDue: document.getElementById('polNextDue').value.trim(),
+                sm: document.getElementById('polSm').value.trim(),
+                sr: document.getElementById('polSr').value.trim(),
+                mobile: document.getElementById('polMobile').value.trim(),
+                sts: document.getElementById('polSts').value.trim().toUpperCase()
+            };
+
+            const idx = oldPolicyNo ? livePolicies.findIndex(x => String(x.policyNo) === String(oldPolicyNo)) : -1;
+            let affectedChunk = 0;
+            if (idx >= 0) {
+                livePolicies[idx] = record;
+                affectedChunk = Math.floor(idx / POLICY_CHUNK_SIZE);
+            } else {
+                livePolicies.push(record);
+                affectedChunk = Math.floor((livePolicies.length - 1) / POLICY_CHUNK_SIZE);
+            }
+
+            _policyCacheRef = null;
+            closePolicyModal();
+            renderPolicyHolderTable(currentPolicyPage);
+            const cloudRes = await pushAffectedPolicyChunksToCloud([affectedChunk], "Policy Saved & Synced");
+            if (cloudRes && cloudRes.ok) {
+                showToast("✅ Policy Holder record Google Sheet mein live save ho gaya!");
+            } else {
+                showToast("⚠️ Policy table mein save ho gayi hai, lekin Cloud Sync mein masla aaya: " + (cloudRes.error || "Check Web App URL"));
+            }
+        }
+
+        async function deleteSinglePolicy(policyNo) {
+            const idx = livePolicies.findIndex(x => String(x.policyNo) === String(policyNo));
+            if (idx < 0) return;
+            const affectedChunk = Math.floor(idx / POLICY_CHUNK_SIZE);
+            livePolicies.splice(idx, 1);
+            _policyCacheRef = null;
+            renderPolicyHolderTable(currentPolicyPage);
+
+            const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
+            const indices = [];
+            for (let c = affectedChunk; c < totalChunks; c++) indices.push(c);
+            await pushAffectedPolicyChunksToCloud(indices, "Policy Deleted & Synced");
+            showToast(`🗑️ Policy # ${policyNo} delete aur sync ho gayi.`);
+        }
+
+        // =========================================================================
+        // 9. ADMIN PASSWORD UPDATE FORM
+        // =========================================================================
+        function populateAdminPasswordDropdown() {
+            const sel = document.getElementById('adminPassWorkerSelect');
+            const options = [
+                `<option value="talib7203|ADMIN|USTAD TALIB HUSSAIN">ADMIN — USTAD TALIB HUSSAIN (talib7203)</option>`,
+                ...liveWorkers.map(w => `<option value="${w.code}|${w.role}|${w.name}">${w.role} — ${w.name} (${w.code})</option>`)
+            ];
+            sel.innerHTML = options.join('');
+            fillAdminPassUserDetails();
+        }
+
+        function fillAdminPassUserDetails() {
+            const val = document.getElementById('adminPassWorkerSelect').value;
+            if (!val) return;
+            const [code, role] = val.split('|');
+            document.getElementById('adminPassCode').value = code;
+            document.getElementById('adminPassRole').value = role;
+            const existingUser = liveUsers.find(u => String(u.code) === String(code));
+            document.getElementById('adminPassEmail').value = existingUser ? (existingUser.email || '') : '';
+        }
+
+        async function handleAdminPasswordUpdate(e) {
+            e.preventDefault();
+            const val = document.getElementById('adminPassWorkerSelect').value;
+            const [, , name] = val.split('|');
+            const targetCode = document.getElementById('adminPassCode').value.trim();
+            const targetRole = document.getElementById('adminPassRole').value.trim();
+            const targetEmail = document.getElementById('adminPassEmail').value.trim();
+            const newPassword = document.getElementById('adminPassNewPassword').value.trim();
+
+            const idx = liveUsers.findIndex(u => String(u.code) === targetCode);
+            const userObj = { code: targetCode, name, role: targetRole, email: targetEmail, password: newPassword, status: "ACTIVE" };
+            if (idx >= 0) liveUsers[idx] = userObj;
+            else liveUsers.push(userObj);
+
+            const cloudRes = await pushStateToCloud("Password Updated in Google Sheet");
+            document.getElementById('adminPassNewPassword').value = '';
+            showToast(cloudRes.ok ? "✅ Password update aur Google Sheet mein save ho gaya!" : "✅ Password local memory mein update ho gaya (Web App URL add karein).");
+        }
+
+        // =========================================================================
+        // 10. PUBLIC ROLLING BANNER, PUBLIC DOWNLOADS & ADMIN GATE
+        // =========================================================================
+        let publicRollingSlides = [
+            {
+                title: "STATE LIFE AREA 7203 — LARKANA ZONE",
+                subtitle: "Public Portal: Rolling Updates, Forms, PNG/Images & PDF Downloads Available Without Login",
+                image: ""
+            },
+            {
+                title: "POLICYHOLDER & FIELD SUPPORT HUB",
+                subtitle: "Download Official Forms, Brochures & Circulars Instantly • Admin Protected Business & Policy Updates",
+                image: ""
+            }
+        ];
+        let publicDownloadFiles = [];
+        let rollingSlideIdx = 0;
+        let rollingTimer = null;
+
+        function openAdminLoginPrompt() {
+            switchAuthTab('login');
+            document.getElementById('loginOverlay').classList.remove('hidden');
+        }
+
+        function toggleAdminMediaManager() {
+            const panel = document.getElementById('adminMediaManagerPanel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function renderRollingBanner() {
+            const track = document.getElementById('rollingSlidesTrack');
+            const dots = document.getElementById('rollingDots');
+            if (!track || !dots) return;
+            if (!publicRollingSlides.length) {
+                track.innerHTML = '<div class="w-full h-full flex items-center justify-center text-sm font-bold">Area 7203 Portal</div>';
+                dots.innerHTML = '';
+                return;
+            }
+            if (rollingSlideIdx >= publicRollingSlides.length) rollingSlideIdx = 0;
+            const slide = publicRollingSlides[rollingSlideIdx];
+            track.innerHTML = `
+                <div class="w-full h-full relative flex items-end p-5 sm:p-7">
+                    ${slide.image ? `<img src="${slide.image}" alt="${slide.title}" class="absolute inset-0 w-full h-full object-cover opacity-45">` : ''}
+                    <div class="relative z-10 max-w-2xl bg-slblue-950/70 p-4 rounded-xl border border-white/15">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-slgold text-slblue-950 px-2 py-0.5 rounded">Area 7203 Highlight</span>
+                        <h2 class="text-base sm:text-xl font-black mt-1.5">${slide.title}</h2>
+                        <p class="text-xs text-blue-100 mt-1">${slide.subtitle || ''}</p>
+                    </div>
+                </div>
+            `;
+            dots.innerHTML = publicRollingSlides.map((_, idx) => `
+                <button type="button" onclick="goRollingSlide(${idx})" class="w-2.5 h-2.5 rounded-full ${idx === rollingSlideIdx ? 'bg-slgold' : 'bg-white/50'}"></button>
+            `).join('');
+        }
+
+        function goRollingSlide(idx) {
+            rollingSlideIdx = idx;
+            renderRollingBanner();
+        }
+        function nextRollingSlide() {
+            rollingSlideIdx = (rollingSlideIdx + 1) % Math.max(1, publicRollingSlides.length);
+            renderRollingBanner();
+        }
+        function prevRollingSlide() {
+            rollingSlideIdx = (rollingSlideIdx - 1 + Math.max(1, publicRollingSlides.length)) % Math.max(1, publicRollingSlides.length);
+            renderRollingBanner();
+        }
+
+        async function handleAddRollingSlide(e) {
+            e.preventDefault();
+            if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
+                showToast("❌ Sirf Admin rolling slides add kar sakta hai.");
+                return;
+            }
+            const title = document.getElementById('slideTitleInput').value.trim();
+            const subtitle = document.getElementById('slideSubtitleInput').value.trim();
+            const fileInput = document.getElementById('slideImageFile');
+            const urlInput = document.getElementById('slideImageUrl').value.trim();
+
+            let imgSrc = urlInput;
+            if (fileInput.files && fileInput.files[0]) {
+                imgSrc = await new Promise((resolve) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(r.result);
+                    r.readAsDataURL(fileInput.files[0]);
+                });
+            }
+            publicRollingSlides.push({ title, subtitle, image: imgSrc });
+            rollingSlideIdx = publicRollingSlides.length - 1;
+            renderRollingBanner();
+            e.target.reset();
+            showToast("✅ Rolling slide add ho gayi!");
+        }
+
+        function handleAddPublicFile(e) {
+            e.preventDefault();
+            if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
+                showToast("❌ Sirf Admin public files upload kar sakta hai.");
+                return;
+            }
+            const title = document.getElementById('pubFileTitle').value.trim();
+            const category = document.getElementById('pubFileCategory').value;
+            const fileInput = document.getElementById('pubFileInput');
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function() {
+                publicDownloadFiles.unshift({
+                    id: "FILE-" + Date.now(),
+                    title,
+                    category,
+                    fileName: file.name,
+                    mimeType: file.type || "application/octet-stream",
+                    dataUrl: reader.result,
+                    uploadedAt: new Date().toISOString().slice(0, 10)
+                });
+                renderPublicDownloads();
+                e.target.reset();
+                showToast("✅ File public download section mein add ho gayi!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deletePublicFile(id) {
+            if (!currentUserSession || currentUserSession.role !== 'ADMIN') return;
+            publicDownloadFiles = publicDownloadFiles.filter(f => f.id !== id);
+            renderPublicDownloads();
+        }
+
+        function renderPublicDownloads() {
+            const grid = document.getElementById('publicDownloadsGrid');
+            if (!grid) return;
+            const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
+            const loginBtn = document.getElementById('btnPublicAdminLogin');
+            if (loginBtn) {
+                if (currentUserSession) loginBtn.classList.add('hidden');
+                else loginBtn.classList.remove('hidden');
+            }
+
+            if (!publicDownloadFiles.length) {
+                grid.innerHTML = `<div class="col-span-full text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center">Abhi koi public form, image, PNG ya PDF upload nahi hua. Admin login karke "Manage Slides &amp; Files" se upload karein.</div>`;
+                return;
+            }
+            grid.innerHTML = publicDownloadFiles.map(f => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slblue-100 text-slblue-900">${f.category}</span>
+                        <p class="text-xs font-extrabold text-slate-900 truncate mt-1">${f.title}</p>
+                        <p class="text-[10px] text-slate-500 font-mono truncate">${f.fileName}</p>
+                    </div>
+                    <div class="flex items-center space-x-1.5 shrink-0">
+                        <a href="${f.dataUrl}" download="${f.fileName}" class="crystal-btn crystal-emerald px-3 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center space-x-1">
+                            <i class="fa-solid fa-download"></i><span>Download</span>
+                        </a>
+                        ${isAdmin ? `<button type="button" onclick="deletePublicFile('${f.id}')" class="crystal-btn crystal-red px-2 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 11. SSM / SM / SR SEARCH BY NAME OR CODE
+        // =========================================================================
+        let _hierSearchTimer = null;
+        function debouncedHierarchySearch() {
+            clearTimeout(_hierSearchTimer);
+            _hierSearchTimer = setTimeout(handleHierarchySearchChange, 90);
+        }
+
+        function handleHierarchySearchChange() {
+            const q = (document.getElementById('hierarchySearchInput')?.value || '').trim().toLowerCase();
+            const box = document.getElementById('hierarchySearchResultsBox');
+            if (!box) return;
+            if (!q) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            const month = document.getElementById('selectedMonthFilter')?.value || 'NOVEMBER';
+            const year = document.getElementById('selectedYearFilter')?.value || '2026';
+
+            const matches = liveWorkers.filter(w =>
+                ['SSM', 'SM', 'SR'].includes(String(w.role).toUpperCase()) &&
+                (String(w.name || '').toLowerCase().includes(q) || String(w.code || '').toLowerCase().includes(q))
+            ).slice(0, 20);
+
+            box.classList.remove('hidden');
+            if (!matches.length) {
+                box.innerHTML = `<p class="text-xs font-bold text-slate-500">Koi SSM, SM ya SR "${q}" se match nahi hua.</p>`;
+                return;
+            }
+            const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
+            box.innerHTML = matches.map(w => {
+                const st = getWorkerDirectStats(w.code, month, year);
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slblue-50/70 border border-slblue-200 rounded-xl px-3.5 py-2 text-xs">
+                        <div>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slblue-900 text-white mr-1.5">${w.role}</span>
+                            <span class="font-extrabold text-slate-900">${w.name}</span>
+                            <span class="font-mono font-bold text-slblue-800 ml-2">[Code: ${w.code}]</span>
+                            <span class="text-[11px] text-slate-600 ml-2">Reports To: ${w.reportsToName || '-'}</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="font-bold text-emerald-700">${month}: ${formatCurrency(st.monthFyp)} (${st.monthPol} POL)</span>
+                            ${isAdmin ? `<button type="button" onclick="openEditModal('${w.code}')" class="crystal-btn crystal-blue px-2.5 py-1 rounded-lg text-[11px] font-bold">Edit</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearHierarchySearch() {
+            const inp = document.getElementById('hierarchySearchInput');
+            if (inp) inp.value = '';
+            handleHierarchySearchChange();
+        }
+
+        // =========================================================================
+        // 12. INSTANT DUPLICATE POLICY WARNING
+        // =========================================================================
+        function findDuplicatePolicyInfo(policyNo) {
+            const clean = String(policyNo || '').trim().toLowerCase();
+            if (!clean) return null;
+
+            const polMatch = livePolicies.find(p => String(p.policyNo || '').trim().toLowerCase() === clean);
+            if (polMatch) {
+                return {
+                    source: "Policy Holder Record",
+                    name: polMatch.nameFather || "Unknown Name",
+                    policyNo: polMatch.policyNo,
+                    sts: polMatch.sts || ""
+                };
+            }
+
+            const bizMatch = liveBusiness.find(b => {
+                const list = String(b.policyNo || '').split(',').map(s => s.trim().toLowerCase());
+                return list.includes(clean);
+            });
+            if (bizMatch) {
+                const w = liveWorkers.find(x => String(x.code) === String(bizMatch.workerCode));
+                return {
+                    source: `Business Entry (${bizMatch.month} ${bizMatch.year})`,
+                    name: w ? `${w.name} (${w.code})` : `Worker ${bizMatch.workerCode}`,
+                    policyNo: policyNo.trim(),
+                    sts: ""
+                };
+            }
+            return null;
+        }
+
+        function checkInstantDuplicatePolicy(inputId, warningId) {
+            const val = document.getElementById(inputId)?.value || '';
+            const warnEl = document.getElementById(warningId);
+            if (!warnEl) return null;
+
+            const oldPolNo = inputId === 'polNumber' ? (document.getElementById('polOldPolicyNo')?.value || '') : '';
+            if (oldPolNo && val.trim().toLowerCase() === oldPolNo.trim().toLowerCase()) {
+                warnEl.classList.add('hidden');
+                warnEl.innerText = '';
+                return null;
+            }
+
+            const dup = findDuplicatePolicyInfo(val);
+            if (dup) {
+                warnEl.innerText = `⚠️ WARNING: Policy # ${dup.policyNo} pehle se "${dup.name}" ke naam se save hai (${dup.source})! Isay chhod kar agli policy enter karein.`;
+                warnEl.classList.remove('hidden');
+                return dup;
+            }
+            warnEl.classList.add('hidden');
+            warnEl.innerText = '';
+            return null;
+        }
+
+        // =========================================================================
+        // 13. AUTO-LAPSE POLICY SYSTEM (1 CALENDAR MONTH AFTER NEXT DUE DATE)
+        // =========================================================================
+        function parsePolicyDate(dateStr) {
+            if (!dateStr) return null;
+            const s = String(dateStr).trim();
+            const d = new Date(s);
+            if (!isNaN(d.getTime())) return d;
+            const parts = s.split(/[\/\-]/);
+            if (parts.length === 3) {
+                const a = Number(parts[0]), b = Number(parts[1]), c = Number(parts[2]);
+                if (a > 31) return new Date(a, b - 1, c);
+                if (c > 31) return new Date(c, b - 1, a);
+            }
+            return null;
+        }
+
+        const _policyStatusCache = new WeakMap();
+        let _cachedDayStamp = "";
+        let _cachedNowDayTime = 0;
+
+        function getTodayDayTime() {
+            const now = new Date();
+            const stamp = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+            if (_cachedDayStamp !== stamp) {
+                _cachedDayStamp = stamp;
+                _cachedNowDayTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            }
+            return _cachedNowDayTime;
+        }
+
+        function computePolicyStatusCached(policy) {
+            let entry = _policyStatusCache.get(policy);
+            const dayStamp = `${getTodayDayTime()}|${policy.sts || ''}|${policy.nextDue || ''}`;
+            if (entry && entry.stamp === dayStamp) return entry;
+
+            const rawSts = String(policy.sts || '').trim().toUpperCase();
+            let autoLapsed = false;
+            if (!['PAID', 'MAT', 'SUR', 'DTH'].includes(rawSts)) {
+                const dueDate = parsePolicyDate(policy.nextDue);
+                if (!dueDate) {
+                    autoLapsed = (rawSts === 'LAP' || rawSts === 'LAPSED');
+                } else {
+                    const lapseTime = new Date(dueDate.getFullYear(), dueDate.getMonth() + 1, dueDate.getDate()).getTime();
+                    autoLapsed = getTodayDayTime() > lapseTime;
+                }
+            }
+            const effSts = autoLapsed ? 'LAP' : (rawSts || 'INF');
+            entry = { stamp: dayStamp, effSts, autoLapsed };
+            _policyStatusCache.set(policy, entry);
+            return entry;
         }
 
         function renderPolicyHolderTable(page = 1) {
@@ -3243,6 +3288,8 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             for (let i = 0; i < livePolicies.length; i++) {
                 const p = livePolicies[i];
                 const meta = getPolicySearchMeta(p);
+                const stInfo = computePolicyStatusCached(p);
+                const effSts = stInfo.effSts;
 
                 if (allowedCodes) {
                     const matchRole =
@@ -3253,8 +3300,8 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                     if (!matchRole) continue;
                 }
 
-                if (statusFilter !== "ALL" && meta.stsUpper !== statusFilter) continue;
-                if (query && !meta.blob.includes(query)) continue;
+                if (statusFilter !== "ALL" && effSts !== statusFilter) continue;
+                if (query && !meta.blob.includes(query) && !effSts.toLowerCase().includes(query)) continue;
 
                 filtered.push(p);
             }
@@ -3268,15 +3315,18 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
 
             const tbody = document.getElementById('policyHolderTableBody');
             if (pageSlice.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-500 font-bold">${livePolicies.length === 0 ? 'Koi Policy Holder record nahi mila. Upar "Import Excel (.xlsx)" button se apni file load karein ya "Live Sync" dabayein.' : `Is login/team ke liye koi matching policy nahi mili (Cloud mein kul ${livePolicies.length} policies load hain).`}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-500 font-bold">${livePolicies.length === 0 ? 'Koi Policy Holder record nahi mila. Upar "Import Excel (.xlsx)" button se apni file load karein ya "Live Sync" dabayein.' : `Is filter/team ke liye koi matching policy nahi mili (Kul ${livePolicies.length} policies load hain).`}</td></tr>`;
             } else {
                 tbody.innerHTML = pageSlice.map((p, idx) => {
-                    const sts = String(p.sts || "").toUpperCase();
+                    const stInfo = computePolicyStatusCached(p);
+                    const sts = stInfo.effSts;
+                    const autoLapsed = stInfo.autoLapsed;
                     const stsBadge = sts === 'INF' ? 'bg-emerald-100 text-emerald-800' :
+                                     sts === 'LAP' ? 'bg-red-100 text-red-800' :
                                      sts === 'DTH' ? 'bg-red-100 text-red-800' :
                                      sts === 'SUR' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800';
                     return `
-                        <tr class="hover:bg-slblue-50/50">
+                        <tr class="${sts === 'LAP' ? 'bg-red-50/40 hover:bg-red-50' : 'hover:bg-slblue-50/50'}">
                             <td class="p-2 border-r text-center font-bold text-slate-600">${p.srNo || (startIdx + idx + 1)}</td>
                             <td class="p-2 border-r font-mono font-extrabold text-slblue-900 whitespace-nowrap">${p.policyNo}</td>
                             <td class="p-2 border-r font-semibold text-slate-900">${p.nameFather}</td>
@@ -3287,11 +3337,11 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                             <td class="p-2 border-r text-center font-mono font-bold">${p.sm || ''}</td>
                             <td class="p-2 border-r text-center font-mono font-bold">${p.sr || ''}</td>
                             <td class="p-2 border-r font-mono whitespace-nowrap">${p.mobile || ''}</td>
-                            <td class="p-2 border-r text-center"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${stsBadge}">${sts}</span></td>
+                            <td class="p-2 border-r text-center"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${stsBadge}">${sts}${autoLapsed ? ' (AUTO)' : ''}</span></td>
                             ${isAdmin ? `
                             <td class="p-2 text-center no-print whitespace-nowrap space-x-1">
-                                <button onclick="openPolicyModal('${p.policyNo}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteSinglePolicy('${p.policyNo}')" class="crystal-btn crystal-red px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
+                                <button type="button" onclick="openPolicyModal('${p.policyNo}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button>
+                                <button type="button" onclick="deleteSinglePolicy('${p.policyNo}')" class="crystal-btn crystal-red px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
                             </td>` : ''}
                         </tr>`;
                 }).join('');
@@ -3303,134 +3353,21 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
 
             const pagBtns = document.getElementById('policyPaginationButtons');
             pagBtns.innerHTML = `
-                <button onclick="renderPolicyHolderTable(${Math.max(1, currentPolicyPage - 1)})" ${currentPolicyPage === 1 ? 'disabled' : ''} class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg text-xs font-bold disabled:opacity-40">Prev</button>
+                <button type="button" onclick="renderPolicyHolderTable(${Math.max(1, currentPolicyPage - 1)})" ${currentPolicyPage === 1 ? 'disabled' : ''} class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg text-xs font-bold disabled:opacity-40">Prev</button>
                 <span class="px-3 py-1 text-xs font-extrabold text-slblue-900">Page ${currentPolicyPage} / ${totalPages}</span>
-                <button onclick="renderPolicyHolderTable(${Math.min(totalPages, currentPolicyPage + 1)})" ${currentPolicyPage === totalPages ? 'disabled' : ''} class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg text-xs font-bold disabled:opacity-40">Next</button>
+                <button type="button" onclick="renderPolicyHolderTable(${Math.min(totalPages, currentPolicyPage + 1)})" ${currentPolicyPage === totalPages ? 'disabled' : ''} class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg text-xs font-bold disabled:opacity-40">Next</button>
             `;
-        }
-
-        function openPolicyModal(policyNo = null) {
-            const p = policyNo ? livePolicies.find(x => String(x.policyNo) === String(policyNo)) : null;
-            document.getElementById('polOldPolicyNo').value = p ? p.policyNo : "";
-            document.getElementById('polSrNo').value = p ? p.srNo : (livePolicies.length + 1);
-            document.getElementById('polNumber').value = p ? p.policyNo : "";
-            document.getElementById('polNameFather').value = p ? p.nameFather : "";
-            document.getElementById('polSumAss').value = p ? p.sumAss : 0;
-            document.getElementById('polPrem').value = p ? p.prem : 0;
-            document.getElementById('polRiskDate').value = p ? p.riskDate : "";
-            document.getElementById('polNextDue').value = p ? p.nextDue : "";
-            document.getElementById('polSm').value = p ? p.sm : "";
-            document.getElementById('polSr').value = p ? p.sr : "";
-            document.getElementById('polMobile').value = p ? p.mobile : "";
-            document.getElementById('polSts').value = p ? p.sts : "INF";
-            document.getElementById('policyModal').classList.remove('hidden');
-        }
-
-        function closePolicyModal() {
-            document.getElementById('policyModal').classList.add('hidden');
-        }
-
-        async function handleSaveSinglePolicy(e) {
-            e.preventDefault();
-            const oldPolicyNo = document.getElementById('polOldPolicyNo').value;
-            const record = {
-                srNo: Number(document.getElementById('polSrNo').value) || (livePolicies.length + 1),
-                policyNo: document.getElementById('polNumber').value.trim(),
-                nameFather: document.getElementById('polNameFather').value.trim().toUpperCase(),
-                sumAss: Number(document.getElementById('polSumAss').value) || 0,
-                prem: Number(document.getElementById('polPrem').value) || 0,
-                riskDate: document.getElementById('polRiskDate').value.trim(),
-                nextDue: document.getElementById('polNextDue').value.trim(),
-                sm: document.getElementById('polSm').value.trim(),
-                sr: document.getElementById('polSr').value.trim(),
-                mobile: document.getElementById('polMobile').value.trim(),
-                sts: document.getElementById('polSts').value.trim().toUpperCase()
-            };
-
-            const idx = oldPolicyNo ? livePolicies.findIndex(x => String(x.policyNo) === String(oldPolicyNo)) : -1;
-            let affectedChunk = 0;
-            if (idx >= 0) {
-                livePolicies[idx] = record;
-                affectedChunk = Math.floor(idx / POLICY_CHUNK_SIZE);
-            } else {
-                // Append to last batch so existing 1..16 batches do not shift!
-                livePolicies.push(record);
-                affectedChunk = Math.floor((livePolicies.length - 1) / POLICY_CHUNK_SIZE);
-            }
-
-            _policyCacheRef = null;
-            closePolicyModal();
-            renderPolicyHolderTable(currentPolicyPage);
-            const cloudRes = await pushAffectedPolicyChunksToCloud([affectedChunk], "Policy Saved & Synced");
-            if (cloudRes && cloudRes.ok) {
-                alert("✅ Policy Holder record Google Sheet mein live save ho gaya!");
-            } else {
-                alert("⚠️ Policy table mein save ho gayi hai, lekin Cloud Sync mein masla aaya: " + (cloudRes.error || "Check Web App URL"));
-            }
-        }
-
-        async function deleteSinglePolicy(policyNo) {
-            if (!confirm(`⚠️ Kya aap Policy # ${policyNo} delete karna chahte hain?`)) return;
-            const idx = livePolicies.findIndex(x => String(x.policyNo) === String(policyNo));
-            if (idx < 0) return;
-            const affectedChunk = Math.floor(idx / POLICY_CHUNK_SIZE);
-            livePolicies.splice(idx, 1);
-            _policyCacheRef = null;
-            renderPolicyHolderTable(currentPolicyPage);
-
-            // Re-sync from affectedChunk to end so batch boundaries remain exact
-            const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
-            const indices = [];
-            for (let c = affectedChunk; c < totalChunks; c++) indices.push(c);
-            await pushAffectedPolicyChunksToCloud(indices, "Policy Deleted & Synced");
-        }
-
-        // =========================================================================
-        // 9. ADMIN PASSWORD UPDATE FORM
-        // =========================================================================
-        function populateAdminPasswordDropdown() {
-            const sel = document.getElementById('adminPassWorkerSelect');
-            const options = [
-                `<option value="talib7203|ADMIN|USTAD TALIB HUSSAIN">ADMIN — USTAD TALIB HUSSAIN (talib7203)</option>`,
-                ...liveWorkers.map(w => `<option value="${w.code}|${w.role}|${w.name}">${w.role} — ${w.name} (${w.code})</option>`)
-            ];
-            sel.innerHTML = options.join('');
-            fillAdminPassUserDetails();
-        }
-
-        function fillAdminPassUserDetails() {
-            const val = document.getElementById('adminPassWorkerSelect').value;
-            if (!val) return;
-            const [code, role] = val.split('|');
-            document.getElementById('adminPassCode').value = code;
-            document.getElementById('adminPassRole').value = role;
-            const existingUser = liveUsers.find(u => String(u.code) === String(code));
-            document.getElementById('adminPassEmail').value = existingUser ? (existingUser.email || '') : '';
-        }
-
-        async function handleAdminPasswordUpdate(e) {
-            e.preventDefault();
-            const val = document.getElementById('adminPassWorkerSelect').value;
-            const [, , name] = val.split('|');
-            const targetCode = document.getElementById('adminPassCode').value.trim();
-            const targetRole = document.getElementById('adminPassRole').value.trim();
-            const targetEmail = document.getElementById('adminPassEmail').value.trim();
-            const newPassword = document.getElementById('adminPassNewPassword').value.trim();
-
-            const idx = liveUsers.findIndex(u => String(u.code) === targetCode);
-            const userObj = { code: targetCode, name, role: targetRole, email: targetEmail, password: newPassword, status: "ACTIVE" };
-            if (idx >= 0) liveUsers[idx] = userObj;
-            else liveUsers.push(userObj);
-
-            const cloudRes = await pushStateToCloud("Password Updated in Google Sheet");
-            document.getElementById('adminPassNewPassword').value = '';
-            alert(cloudRes.ok ? "✅ Password update aur Google Sheet mein save ho gaya!" : "✅ Password local memory mein update ho gaya (Web App URL add karein).");
         }
 
         // Fast Non-Blocking Boot
         window.addEventListener('DOMContentLoaded', () => {
             loadSeedIntoMemory();
-            renderActiveView();
+            renderRollingBanner();
+            renderPublicDownloads();
+            if (!rollingTimer) {
+                rollingTimer = setInterval(nextRollingSlide, 5000);
+            }
+            applyRolePermissions();
             if (DEFAULT_CLOUD_API_URL && !DEFAULT_CLOUD_API_URL.includes("YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN")) {
                 document.getElementById('cloudWebAppUrlInput').value = DEFAULT_CLOUD_API_URL;
                 setTimeout(() => syncFromCloud(false, true), 50);

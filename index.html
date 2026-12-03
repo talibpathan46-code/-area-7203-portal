@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>State Life Area 7203 Executive Cloud Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SheetJS for direct Excel (.xlsx/.xls/.csv) Import -->
@@ -40,8 +43,8 @@
         .crystal-btn {
             position: relative;
             overflow: hidden;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            
+            -webkit-
             border: 1px solid rgba(255, 255, 255, 0.45);
             box-shadow: 0 4px 15px rgba(0, 40, 85, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.65);
             transition: all 0.22s ease;
@@ -83,14 +86,14 @@
         }
         .crystal-glass-light {
             background: rgba(255, 255, 255, 0.78);
-            backdrop-filter: blur(12px);
+            
             border: 1px solid rgba(0, 56, 117, 0.18);
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255,255,255,0.9);
             color: #002855;
         }
         .crystal-card {
             background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(14px);
+            
             border: 1px solid rgba(255, 255, 255, 0.8);
             box-shadow: 0 8px 30px rgba(0, 32, 74, 0.08);
         }
@@ -132,6 +135,43 @@
         #loginOverlay.hidden {
             display: none !important;
         }
+    
+        /* WINDOWS 7 CHROME MOUSE REPAINT / WHITE SCREEN FIX */
+        #policyHolderTableBody, #policyHolderTableBody tr, #policyHolderTableBody td,
+        .overflow-x-auto table, .overflow-x-auto tbody, .overflow-x-auto tr, .overflow-x-auto td {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        #policyHolderTableBody tr {
+            background-color: #ffffff;
+        }
+        #policyHolderTableBody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        #policyHolderTableBody tr:hover {
+            background-color: #eef6ff !important;
+        }
+
+    
+        /* COMPLETE REPAINT & WHITE PATCH PROTECTION */
+        html, body, main, #printContainer, table, thead, tbody, tr, th, td {
+            -webkit-font-smoothing: antialiased;
+        }
+        #policyHolderTableBody tr,
+        #areaSsmTableBody tr,
+        #areaSmTableBody tr,
+        #areaSrTableBody tr {
+            will-change: auto;
+            transform: none !important;
+            backface-visibility: visible !important;
+        }
+        .table-scroll-safe {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background-color: #ffffff;
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -139,7 +179,7 @@
     <!-- LIVE CLOUD SYNC STATUS BAR -->
     <div id="syncBanner" class="bg-slblue-950 text-white text-[11px] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print border-b border-slblue-800">
         <div class="flex items-center space-x-2">
-            <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 "></span>
             <span id="cloudStatusText" class="font-semibold">Cloud Status: Ready</span>
         </div>
         <div class="flex items-center space-x-3 text-[10px] text-blue-200">
@@ -280,7 +320,7 @@
     </header>
 
     <!-- CRYSTAL NAVIGATION TABS -->
-    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm sticky top-0 z-30 no-print">
+    <nav class="bg-white/90 bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 py-2">
             <div class="flex flex-wrap gap-1.5" id="navTabsContainer">
                 <button onclick="switchMainTab('areaHierarchy')" id="btn-tab-areaHierarchy" class="admin-only crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
@@ -707,7 +747,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3 no-print">
                     <div>
                         <h2 class="text-lg font-black text-slblue-950">06. Policy Holder Record (Alag Section — No New Business Mixed)</h2>
-                        <p class="text-xs text-slate-500">Excel sheet ke exact 11 columns apni asal tarteeb mein: <b>Sr.# | POLICY # | NAME / FATHER'S NAME | SUM ASS. | PREM | RISK DATE | NEXT DUE | SM | SR | MOBILE # | STS</b></p>
+                        <p class="text-xs text-slate-500">Excel sheet ke exact 11 columns — policies <b>POLICY #</b> ke hisab se khud-ba-khud apni jagah par sort hoti hain aur duplicate policy foran pakri jati hai: <b>Sr.# | POLICY # | NAME / FATHER'S NAME | SUM ASS. | PREM | RISK DATE | NEXT DUE | SM | SR | MOBILE # | STS</b></p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <input type="file" id="excelPolicyInput" accept=".xlsx,.xls,.csv" onchange="handleExcelPolicyImport(event)" class="hidden">
@@ -848,7 +888,7 @@
     </main>
 
     <!-- COMPLETE WORKER EDIT MODAL -->
-    <div id="editModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="editModal" class="fixed inset-0 bg-slate-900/65 bg-slate-900/75 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border-t-4 border-slblue-700">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 class="font-black text-slblue-950 text-sm uppercase" id="editModalTitle">Complete Edit Form</h3>
@@ -945,7 +985,7 @@
     </div>
 
     <!-- SINGLE POLICY ADD / EDIT MODAL -->
-    <div id="policyModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="policyModal" class="fixed inset-0 bg-slate-900/65 bg-slate-900/75 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 border-t-4 border-slgold max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 class="font-black text-slblue-950 text-sm uppercase" id="policyModalTitle">Policy Holder Record Form</h3>
@@ -953,6 +993,7 @@
             </div>
             <form onsubmit="handleSaveSinglePolicy(event)" class="space-y-3">
                 <input type="hidden" id="polOldPolicyNo">
+                <div id="duplicatePolicyAlert" class="hidden bg-red-50 border border-red-300 rounded-xl p-3 text-xs"></div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">1. Sr.#</label>
@@ -960,7 +1001,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">2. POLICY #</label>
-                        <input type="text" id="polNumber" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold">
+                        <input type="text" id="polNumber" required oninput="checkDuplicatePolicyLive()" onblur="checkDuplicatePolicyLive()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">11. STS (Status)</label>
@@ -1012,7 +1053,7 @@
     </div>
 
     <!-- CLOUD URL QUICK MODAL -->
-    <div id="cloudConfigModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="cloudConfigModal" class="fixed inset-0 bg-slate-900/65 bg-slate-900/75 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-black text-sm text-slblue-950 uppercase">Google Sheets Cloud URL</h3>
@@ -1289,6 +1330,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
             if (Array.isArray(data.policies)) {
                 livePolicies = data.policies;
+                sortPoliciesByPolicyNo();
             }
             if (Array.isArray(data.users)) {
                 liveUsers = data.users;
@@ -1302,11 +1344,11 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             label.innerText = text;
             dot.className = "w-2.5 h-2.5 rounded-full " + (
                 state === "online" ? "bg-emerald-400" :
-                state === "syncing" ? "bg-amber-400 animate-ping" : "bg-sky-400"
+                state === "syncing" ? "bg-amber-400 " : "bg-sky-400"
             );
         }
 
-        const POLICY_CHUNK_SIZE = 500;
+        const POLICY_CHUNK_SIZE = 2500;
         const IDB_DB_NAME = "StateLifeArea7203Cache";
         const IDB_STORE_NAME = "snapshots";
 
@@ -1403,7 +1445,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
         }
 
         async function getJsonFromCloud(url, keyName) {
-            const endpoint = `${url}?key=${encodeURIComponent(keyName)}&_t=${Date.now()}`;
+            const endpoint = `${url}?key=${encodeURIComponent(keyName)}&_t=${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
             const res = await fetch(endpoint, { method: "GET" });
             const rawText = await res.text();
             try {
@@ -1413,66 +1455,20 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             }
         }
 
-        let pendingCloudSync = false;
-        let pendingChunkIndices = new Set();
-
-        async function flushPendingChangesBeforePull(url) {
-            if (!pendingCloudSync && pendingChunkIndices.size === 0) return true;
-            setCloudIndicator("syncing", "Pehle unsynced local records Google Sheet mein bhej raha hai...");
-
-            const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
-            const indices = Array.from(pendingChunkIndices).filter(i => i >= 0 && i < totalChunks);
-
-            for (const idx of indices) {
-                const chunkSlice = livePolicies.slice(idx * POLICY_CHUNK_SIZE, (idx + 1) * POLICY_CHUNK_SIZE);
-                const cRes = await postJsonToCloud(url, {
-                    key: `${CLOUD_SYNC_KEY}_pol_${idx}`,
-                    data: { policies: chunkSlice, chunkIndex: idx, totalChunks }
-                });
-                if (!(cRes && (cRes.ok || cRes.status === "success"))) {
-                    return false;
-                }
-                pendingChunkIndices.delete(idx);
-            }
-
-            if (pendingCloudSync) {
-                const metaSnapshot = {
-                    workers: liveWorkers,
-                    business: liveBusiness,
-                    policies: [],
-                    policyChunksCount: totalChunks,
-                    totalPoliciesCount: livePolicies.length,
-                    users: liveUsers,
-                    updatedAt: new Date().toISOString()
-                };
-                const mRes = await postJsonToCloud(url, {
-                    key: CLOUD_SYNC_KEY,
-                    data: metaSnapshot
-                });
-                if (!(mRes && (mRes.ok || mRes.status === "success"))) {
-                    return false;
-                }
-                pendingCloudSync = false;
-            }
-
-            return true;
-        }
-
         // Smart Single/Few Batch Save: Only saves the modified chunk(s) + master metadata!
+        // Works with your EXISTING Google Apps Script doGet/doPost without uploading all 17 batches!
         async function pushAffectedPolicyChunksToCloud(affectedIndices = [0], customMessage = "Policy Saved & Synced") {
-            const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
-            const validIndices = [...new Set(affectedIndices.filter(i => i >= 0 && i < totalChunks))];
-            if (validIndices.length === 0) validIndices.push(0);
-
-            validIndices.forEach(i => pendingChunkIndices.add(i));
-            pendingCloudSync = true;
             await saveSnapshotToLocalCache();
-
             const url = getCloudUrl();
-            if (!url) return { ok: false, reason: "no_url", savedLocally: true };
+            if (!url) return { ok: false, reason: "no_url" };
 
             setCloudIndicator("syncing", "Saving Policy to Google Sheet...");
             try {
+                const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
+                const validIndices = [...new Set(affectedIndices.filter(i => i >= 0 && i < totalChunks))];
+                if (validIndices.length === 0) validIndices.push(0);
+
+                // Upload only the changed batch(es) first
                 for (const idx of validIndices) {
                     const chunkSlice = livePolicies.slice(idx * POLICY_CHUNK_SIZE, (idx + 1) * POLICY_CHUNK_SIZE);
                     const chunkRes = await postJsonToCloud(url, {
@@ -1480,12 +1476,12 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                         data: { policies: chunkSlice, chunkIndex: idx, totalChunks }
                     });
                     if (!(chunkRes && (chunkRes.ok || chunkRes.status === "success"))) {
-                        setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Batch Retry Zaroori");
-                        return { ok: false, json: chunkRes, savedLocally: true };
+                        setCloudIndicator("offline", "Policy Batch Save Error — Retry");
+                        return { ok: false, json: chunkRes };
                     }
-                    pendingChunkIndices.delete(idx);
                 }
 
+                // Update master metadata count & timestamp
                 const metaSnapshot = {
                     workers: liveWorkers,
                     business: liveBusiness,
@@ -1500,28 +1496,24 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     data: metaSnapshot
                 });
                 if (!(metaRes && (metaRes.ok || metaRes.status === "success"))) {
-                    setCloudIndicator("offline", "Local Cache Mehfooz — Meta Sync Retry Zaroori");
-                    return { ok: false, json: metaRes, savedLocally: true };
+                    setCloudIndicator("offline", "Meta Sync Warning — Check Apps Script");
+                    return { ok: false, json: metaRes };
                 }
 
-                pendingCloudSync = false;
-                await saveSnapshotToLocalCache();
                 setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
-                return { ok: true, policiesCount: livePolicies.length, savedLocally: true };
+                return { ok: true, policiesCount: livePolicies.length };
             } catch (err) {
                 console.error("Fast Policy Sync Error:", err);
-                setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Sync Error (Failed to fetch)");
-                return { ok: false, error: err.toString(), savedLocally: true };
+                setCloudIndicator("offline", "Live Sync Error — Check Internet / Web App URL");
+                return { ok: false, error: err.toString() };
             }
         }
 
         // Full save (used for Excel/Word bulk import or worker/business updates)
         async function pushStateToCloud(customMessage = "Online Live Sync Active (Google Sheets)", includePolicies = false) {
-            pendingCloudSync = true;
             await saveSnapshotToLocalCache();
-
             const url = getCloudUrl();
-            if (!url) return { ok: false, reason: "no_url", savedLocally: true };
+            if (!url) return { ok: false, reason: "no_url" };
             setCloudIndicator("syncing", "Saving to Google Sheet...");
             try {
                 const totalChunks = Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE);
@@ -1540,8 +1532,8 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                     data: metaSnapshot
                 });
                 if (!(metaJson && (metaJson.ok || metaJson.status === "success"))) {
-                    setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Save Warning");
-                    return { ok: false, json: metaJson, savedLocally: true };
+                    setCloudIndicator("offline", "Cloud Save Warning — Check Apps Script");
+                    return { ok: false, json: metaJson };
                 }
 
                 if (includePolicies && totalChunks > 0) {
@@ -1561,21 +1553,18 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                         const results = await Promise.all(batch);
                         const failed = results.find(r => !(r && (r.ok || r.status === "success")));
                         if (failed) {
-                            setCloudIndicator("offline", "Local Cache Mehfooz — Batch Save Warning");
-                            return { ok: false, json: failed, savedLocally: true };
+                            setCloudIndicator("offline", "Batch Save Warning — Retry F10");
+                            return { ok: false, json: failed };
                         }
                     }
                 }
 
-                pendingCloudSync = false;
-                pendingChunkIndices.clear();
-                await saveSnapshotToLocalCache();
                 setCloudIndicator("online", `${customMessage} — Policies: ${livePolicies.length}`);
-                return { ok: true, policiesCount: livePolicies.length, savedLocally: true };
+                return { ok: true, policiesCount: livePolicies.length };
             } catch (err) {
                 console.error("Cloud POST error:", err);
-                setCloudIndicator("offline", "Local Cache Mehfooz — Cloud Save Error");
-                return { ok: false, error: err.toString(), savedLocally: true };
+                setCloudIndicator("offline", "Cloud Save Error — Check Web App URL");
+                return { ok: false, error: err.toString() };
             }
         }
 
@@ -1622,6 +1611,7 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
             if (isSyncInProgress) return;
             isSyncInProgress = true;
 
+            // 1. Load Instant Local IndexedDB Cache first so screen opens in 0.1s!
             if (livePolicies.length === 0) {
                 const cached = await loadSnapshotFromLocalCache();
                 if (cached && Array.isArray(cached.policies) && cached.policies.length > 0) {
@@ -1636,16 +1626,6 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                 setCloudIndicator("syncing", "Checking Google Sheet...");
             }
             try {
-                // Pehle local unsynced records bhejein taake cloud se pull karte waqt record peechay na jaye
-                const flushed = await flushPendingChangesBeforePull(url);
-                if (!flushed && (pendingCloudSync || pendingChunkIndices.size > 0)) {
-                    setCloudIndicator("offline", "Unsynced Local Record Mehfooz — Cloud pull roka gaya");
-                    if (showAlert) {
-                        alert("⚠️ Aapke local records abhi cloud mein sync nahi ho sake (`Failed to fetch`), is liye purane cloud data se overwrite nahi kiya gaya. Record bilkul safe hai!");
-                    }
-                    return;
-                }
-
                 const json = await getJsonFromCloud(url, CLOUD_SYNC_KEY);
                 const snap = (json && (json.data || json.record || json)) || null;
                 const parsed = parseSnapshotPayload(snap);
@@ -1662,19 +1642,21 @@ const CLOUD_SYNC_KEY = "area_7203_master_state";
                         const mergedPolicies = await loadPolicyChunksParallel(url, chunkCount);
                         if (mergedPolicies && mergedPolicies.length > 0) {
                             livePolicies = mergedPolicies;
+                            sortPoliciesByPolicyNo();
                             _policyCacheRef = null;
                             await saveSnapshotToLocalCache();
-                            if (activeTab === 'policyHolders') {
-                                renderPolicyHolderTable(currentPolicyPage);
-                            }
+                            renderActiveView();
                         }
                     } else {
                         await saveSnapshotToLocalCache();
+                        renderActiveView();
                     }
 
                     setCloudIndicator("online", `Live Sync Ready — Policies: ${livePolicies.length}`);
-                    if (showAlert) {
-                        alert(`✅ Google Sheet se data sync ho gaya! (Policies: ${livePolicies.length})`);
+                    if (showAlert && !isBackground) {
+                        setTimeout(() => {
+                            alert(`✅ Google Sheet se data sync ho gaya! (Policies: ${livePolicies.length})`);
+                        }, 80);
                     }
                 } else {
                     if (liveWorkers.length === 0) loadSeedIntoMemory();
@@ -2675,6 +2657,7 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                     const replaceMode = confirm(`✅ Excel se ${parsedPolicies.length} policies read ho gayi hain!\n\nOK dabayein: Purana Policy Record replace karke yeh nayi list save karein.\nCancel dabayein: Maujooda list ke neeche shamil (Append) karein.`);
                     if (replaceMode) livePolicies = parsedPolicies;
                     else livePolicies = livePolicies.concat(parsedPolicies);
+                    sortPoliciesByPolicyNo();
 
                     renderPolicyHolderTable(1);
                     _policyCacheRef = null;
@@ -2728,6 +2711,7 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                     }
 
                     livePolicies = livePolicies.concat(parsedPolicies);
+                    sortPoliciesByPolicyNo();
                     renderPolicyHolderTable(1);
                     _policyCacheRef = null;
                     await pushStateToCloud("Word Policies Synced", true);
@@ -2813,7 +2797,10 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
 
             const tbody = document.getElementById('policyHolderTableBody');
             if (pageSlice.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-500 font-bold">${livePolicies.length === 0 ? 'Koi Policy Holder record nahi mila. Upar "Import Excel (.xlsx)" button se apni file load karein ya "Live Sync" dabayein.' : `Is login/team ke liye koi matching policy nahi mili (Cloud mein kul ${livePolicies.length} policies load hain).`}</td></tr>`;
+                if (livePolicies.length === 0 && getCloudUrl() && !isSyncInProgress) {
+                    syncFromCloud(false, true);
+                }
+                tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-500 font-bold">${livePolicies.length === 0 ? 'Policies cloud se load ho rahi hain... (agar data na aaye to "Import Excel (.xlsx)" ya "Live Sync" dabayein).' : `Is login/team ke liye koi matching policy nahi mili (Cloud mein kul ${livePolicies.length} policies load hain).`}</td></tr>`;
             } else {
                 tbody.innerHTML = pageSlice.map((p, idx) => {
                     const sts = String(p.sts || "").toUpperCase();
@@ -2835,8 +2822,8 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                             <td class="p-2 border-r text-center"><span class="px-2 py-0.5 rounded font-extrabold text-[10px] ${stsBadge}">${sts}</span></td>
                             ${isAdmin ? `
                             <td class="p-2 text-center no-print whitespace-nowrap space-x-1">
-                                <button onclick="openPolicyModal('${p.policyNo}')" class="crystal-btn crystal-glass-light px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteSinglePolicy('${p.policyNo}')" class="crystal-btn crystal-red px-2 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
+                                <button onclick="openPolicyModal('${p.policyNo}')" title="Edit Policy" class="crystal-btn crystal-glass-light px-2 py-1 rounded text-[10px] font-bold"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteSinglePolicy('${p.policyNo}')" title="Delete Policy" class="crystal-btn crystal-red px-2 py-1 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>
                             </td>` : ''}
                         </tr>`;
                 }).join('');
@@ -2854,10 +2841,89 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             `;
         }
 
+        function normalizePolicyNoKey(val) {
+            return String(val || "").replace(/[^a-zA-Z0-9]/g, "").replace(/^0+/, "").toUpperCase();
+        }
+
+        function comparePolicyNumbers(a, b) {
+            const rawA = String(a ?? "").trim();
+            const rawB = String(b ?? "").trim();
+            const numA = Number(rawA.replace(/[^0-9.-]/g, ""));
+            const numB = Number(rawB.replace(/[^0-9.-]/g, ""));
+            const isNumA = rawA !== "" && !Number.isNaN(numA) && /^[0-9]+$/.test(rawA.replace(/[^0-9]/g, ""));
+            const isNumB = rawB !== "" && !Number.isNaN(numB) && /^[0-9]+$/.test(rawB.replace(/[^0-9]/g, ""));
+            if (isNumA && isNumB) {
+                if (numA !== numB) return numA - numB;
+            }
+            return rawA.localeCompare(rawB, undefined, { numeric: true, sensitivity: "base" });
+        }
+
+        function sortPoliciesByPolicyNo() {
+            livePolicies.sort((p1, p2) => comparePolicyNumbers(p1.policyNo, p2.policyNo));
+            livePolicies.forEach((p, idx) => {
+                p.srNo = idx + 1;
+            });
+        }
+
+        function findDuplicatePolicy(policyNo, ignoreOldPolicyNo = "") {
+            const targetKey = normalizePolicyNoKey(policyNo);
+            const rawTrim = String(policyNo || "").trim().toLowerCase();
+            const ignoreKey = normalizePolicyNoKey(ignoreOldPolicyNo);
+            const ignoreRaw = String(ignoreOldPolicyNo || "").trim().toLowerCase();
+
+            return livePolicies.findIndex(item => {
+                const itemRaw = String(item.policyNo || "").trim().toLowerCase();
+                const itemKey = normalizePolicyNoKey(item.policyNo);
+                const isIgnored = (ignoreRaw && itemRaw === ignoreRaw) || (ignoreKey && itemKey === ignoreKey);
+                if (isIgnored) return false;
+                return (rawTrim && itemRaw === rawTrim) || (targetKey && itemKey === targetKey);
+            });
+        }
+
+        let _duplicateAlertTimer = null;
+
+        function checkDuplicatePolicyLive() {
+            const polInput = document.getElementById("polNumber");
+            const oldPolVal = document.getElementById("polOldPolicyNo")?.value || "";
+            const banner = document.getElementById("duplicatePolicyAlert");
+            if (!polInput || !banner) return;
+
+            const currentVal = polInput.value.trim();
+            if (!currentVal) {
+                banner.classList.add("hidden");
+                banner.innerHTML = "";
+                return;
+            }
+
+            const dupIdx = findDuplicatePolicy(currentVal, oldPolVal);
+            if (dupIdx >= 0) {
+                const dup = livePolicies[dupIdx];
+                banner.classList.remove("hidden");
+                banner.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-black text-red-900">⚠️ Yeh Policy # (${dup.policyNo}) pehle se add hai!</span>
+                            <span class="text-red-800 font-semibold ml-1">Name: <b>${dup.nameFather || "-"}</b> | Prem: <b>${Number(dup.prem || 0).toLocaleString()}</b> | STS: <b>${dup.sts || "-"}</b></span>
+                        </div>
+                        <button type="button" onclick="fixExistingDuplicatePolicy('${String(dup.policyNo).replace(/'/g, "\'")}')" class="crystal-btn crystal-red px-3 py-1 rounded-lg text-[11px] font-extrabold">
+                            <i class="fa-solid fa-wrench mr-1"></i>Foran Theek Karein (Edit)
+                        </button>
+                    </div>`;
+            } else {
+                banner.classList.add("hidden");
+                banner.innerHTML = "";
+            }
+        }
+
+        function fixExistingDuplicatePolicy(existingPolicyNo) {
+            closePolicyModal();
+            setTimeout(() => openPolicyModal(existingPolicyNo), 60);
+        }
+
         function openPolicyModal(policyNo = null) {
-            const p = policyNo ? livePolicies.find(x => String(x.policyNo) === String(policyNo)) : null;
+            const p = policyNo ? livePolicies.find(x => String(x.policyNo).trim() === String(policyNo).trim()) : null;
             document.getElementById('polOldPolicyNo').value = p ? p.policyNo : "";
-            document.getElementById('polSrNo').value = p ? p.srNo : (livePolicies.length + 1);
+            document.getElementById('polSrNo').value = p ? (p.srNo || "") : "";
             document.getElementById('polNumber').value = p ? p.policyNo : "";
             document.getElementById('polNameFather').value = p ? p.nameFather : "";
             document.getElementById('polSumAss').value = p ? p.sumAss : 0;
@@ -2868,7 +2934,18 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
             document.getElementById('polSr').value = p ? p.sr : "";
             document.getElementById('polMobile').value = p ? p.mobile : "";
             document.getElementById('polSts').value = p ? p.sts : "INF";
+            document.getElementById('policyModalTitle').innerText = p ? `Edit Policy # ${p.policyNo}` : "Add New Policy (Auto Policy # Order)";
+
+            const banner = document.getElementById("duplicatePolicyAlert");
+            if (banner) {
+                banner.classList.add("hidden");
+                banner.innerHTML = "";
+            }
             document.getElementById('policyModal').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('polNumber').focus();
+                checkDuplicatePolicyLive();
+            }, 50);
         }
 
         function closePolicyModal() {
@@ -2877,10 +2954,36 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
 
         async function handleSaveSinglePolicy(e) {
             e.preventDefault();
-            const oldPolicyNo = document.getElementById('polOldPolicyNo').value;
+            const oldPolicyNo = document.getElementById('polOldPolicyNo').value.trim();
+            const newPolicyNo = document.getElementById('polNumber').value.trim();
+
+            if (!newPolicyNo) {
+                alert("⚠️ Meharbani karke POLICY # likhein!");
+                return;
+            }
+
+            const dupIdx = findDuplicatePolicy(newPolicyNo, oldPolicyNo);
+            if (dupIdx >= 0) {
+                const dup = livePolicies[dupIdx];
+                const fixNow = confirm(`⚠️ Yeh Policy # (${dup.policyNo}) pehle se record mein add hai!
+
+Name: ${dup.nameFather || "-"}
+Sum Ass.: ${Number(dup.sumAss || 0).toLocaleString()} | Prem: ${Number(dup.prem || 0).toLocaleString()}
+SM: ${dup.sm || "-"} | SR: ${dup.sr || "-"} | STS: ${dup.sts || "-"}
+
+Kya aap is maujooda policy ko FORAN THEEK (Edit) karna chahte hain? (OK = Foran Edit Modal kholein, Cancel = Wapas form par rahein)`);
+                if (fixNow) {
+                    fixExistingDuplicatePolicy(dup.policyNo);
+                } else {
+                    checkDuplicatePolicyLive();
+                    document.getElementById('polNumber').focus();
+                }
+                return;
+            }
+
             const record = {
-                srNo: Number(document.getElementById('polSrNo').value) || (livePolicies.length + 1),
-                policyNo: document.getElementById('polNumber').value.trim(),
+                srNo: 0,
+                policyNo: newPolicyNo,
                 nameFather: document.getElementById('polNameFather').value.trim().toUpperCase(),
                 sumAss: Number(document.getElementById('polSumAss').value) || 0,
                 prem: Number(document.getElementById('polPrem').value) || 0,
@@ -2892,40 +2995,49 @@ YTD (${year}): ${formatCurrency(updatedSt.ytdFyp)} (${updatedSt.ytdPol} POL)`);
                 sts: document.getElementById('polSts').value.trim().toUpperCase()
             };
 
-            const idx = oldPolicyNo ? livePolicies.findIndex(x => String(x.policyNo) === String(oldPolicyNo)) : -1;
-            let affectedChunk = 0;
-            if (idx >= 0) {
-                livePolicies[idx] = record;
-                affectedChunk = Math.floor(idx / POLICY_CHUNK_SIZE);
+            const oldIdx = oldPolicyNo ? livePolicies.findIndex(x => String(x.policyNo).trim() === oldPolicyNo) : -1;
+            if (oldIdx >= 0) {
+                livePolicies[oldIdx] = record;
             } else {
                 livePolicies.push(record);
-                affectedChunk = Math.floor((livePolicies.length - 1) / POLICY_CHUNK_SIZE);
             }
+
+            // Automatically place policy in its exact POLICY # position and re-number Sr.#
+            sortPoliciesByPolicyNo();
+            const newSortedIdx = livePolicies.findIndex(x => String(x.policyNo).trim() === newPolicyNo);
+            const targetChunk = Math.max(0, Math.floor(Math.max(0, newSortedIdx) / POLICY_CHUNK_SIZE));
+            const targetPage = Math.max(1, Math.floor(Math.max(0, newSortedIdx) / POLICIES_PER_PAGE) + 1);
 
             _policyCacheRef = null;
             closePolicyModal();
-            renderPolicyHolderTable(currentPolicyPage);
-            const cloudRes = await pushAffectedPolicyChunksToCloud([affectedChunk], "Policy Saved & Synced");
+            renderPolicyHolderTable(targetPage);
+
+            const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
+            const chunksToSync = [];
+            for (let c = targetChunk; c < totalChunks; c++) chunksToSync.push(c);
+
+            const cloudRes = await pushAffectedPolicyChunksToCloud(chunksToSync, "Policy Sorted & Synced");
             if (cloudRes && cloudRes.ok) {
-                alert("✅ Policy Holder record table aur Google Sheet dono mein live save ho gaya!");
+                alert(`✅ Policy # ${newPolicyNo} apni Policy # tarteeb (Sr. #${newSortedIdx + 1}) ke mutabiq jagah par aa gayi aur Google Sheet mein save ho gayi!`);
             } else {
-                alert("⚠️ Policy portal ke local cache mein mehfooz ho gayi hai aur record peechay nahi jayega, lekin Cloud Sync mein error aaya (" + (cloudRes.error || "Failed to fetch") + "). Internet / Apps Script access check kar ke dobara Live Sync dabayein.");
+                alert(`✅ Policy # ${newPolicyNo} apni Policy # tarteeb (Sr. #${newSortedIdx + 1}) ke mutabiq aa gayi hai! (Cloud sync status: ${cloudRes.error || "Check Web App URL"})`);
             }
         }
 
         async function deleteSinglePolicy(policyNo) {
             if (!confirm(`⚠️ Kya aap Policy # ${policyNo} delete karna chahte hain?`)) return;
-            const idx = livePolicies.findIndex(x => String(x.policyNo) === String(policyNo));
+            const idx = livePolicies.findIndex(x => String(x.policyNo).trim() === String(policyNo).trim());
             if (idx < 0) return;
             const affectedChunk = Math.floor(idx / POLICY_CHUNK_SIZE);
             livePolicies.splice(idx, 1);
+            sortPoliciesByPolicyNo();
             _policyCacheRef = null;
             renderPolicyHolderTable(currentPolicyPage);
 
             const totalChunks = Math.max(1, Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE));
             const indices = [];
             for (let c = affectedChunk; c < totalChunks; c++) indices.push(c);
-            await pushAffectedPolicyChunksToCloud(indices, "Policy Deleted & Synced");
+            await pushAffectedPolicyChunksToCloud(indices, "Policy Deleted & Re-Ordered");
         }
 
         // =========================================================================

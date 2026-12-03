@@ -36,63 +36,59 @@
         ::-webkit-scrollbar-track { background: #e2e8f0; }
         ::-webkit-scrollbar-thumb { background: #003875; border-radius: 4px; }
 
-        /* CRYSTAL GLASSMORPHISM BUTTONS & PANELS */
+        /* GPU-OPTIMIZED CRYSTAL BUTTONS & PANELS (NO HEAVY BACKDROP-FILTER ON TABLE CELLS) */
         .crystal-btn {
             position: relative;
             overflow: hidden;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.45);
-            box-shadow: 0 4px 15px rgba(0, 40, 85, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.65);
-            transition: all 0.22s ease;
+            box-shadow: 0 3px 10px rgba(0, 40, 85, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+            transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
         }
         .crystal-btn::after {
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; height: 48%;
-            background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.03) 100%);
+            background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.03) 100%);
             pointer-events: none;
         }
         .crystal-btn:hover {
             transform: translateY(-1px);
-            box-shadow: 0 7px 20px rgba(0, 40, 85, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.85);
-            filter: brightness(1.06);
+            box-shadow: 0 5px 14px rgba(0, 40, 85, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+            filter: brightness(1.05);
         }
         .crystal-btn:active {
             transform: translateY(0px);
         }
         .crystal-blue {
-            background: linear-gradient(135deg, rgba(0, 82, 165, 0.92) 0%, rgba(0, 40, 85, 0.96) 100%);
+            background: linear-gradient(135deg, #0052a5 0%, #002855 100%);
             color: #ffffff;
         }
         .crystal-emerald {
-            background: linear-gradient(135deg, rgba(5, 150, 105, 0.92) 0%, rgba(4, 108, 78, 0.96) 100%);
+            background: linear-gradient(135deg, #059669 0%, #046c4e 100%);
             color: #ffffff;
         }
         .crystal-gold {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.95) 0%, rgba(180, 138, 24, 0.98) 100%);
+            background: linear-gradient(135deg, #d4af37 0%, #b48a18 100%);
             color: #001a3a;
         }
         .crystal-red {
-            background: linear-gradient(135deg, rgba(220, 38, 38, 0.92) 0%, rgba(153, 27, 27, 0.96) 100%);
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
             color: #ffffff;
         }
         .crystal-purple {
-            background: linear-gradient(135deg, rgba(109, 40, 217, 0.92) 0%, rgba(76, 29, 149, 0.96) 100%);
+            background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%);
             color: #ffffff;
         }
         .crystal-glass-light {
-            background: rgba(255, 255, 255, 0.78);
-            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.92);
             border: 1px solid rgba(0, 56, 117, 0.18);
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255,255,255,0.9);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255,255,255,0.9);
             color: #002855;
         }
         .crystal-card {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 8px 30px rgba(0, 32, 74, 0.08);
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 6px 22px rgba(0, 32, 74, 0.07);
         }
 
         /* A4 PDF PRINT STYLING */
@@ -118,7 +114,6 @@
             tr { page-break-inside: avoid; page-break-after: auto; }
         }
 
-        /* Public portal opens freely; Admin actions & protected tabs require Admin login */
         #loginOverlay.hidden {
             display: none !important;
         }
@@ -144,7 +139,7 @@
         </div>
     </div>
 
-    <!-- TOAST / MESSAGE BANNER (NON-BLOCKING REPLACEMENT FOR ALERTS) -->
+    <!-- TOAST / MESSAGE BANNER -->
     <div id="portalToast" class="hidden fixed bottom-5 right-5 z-[999999] max-w-md crystal-card border-l-4 border-slgold rounded-2xl p-4 shadow-2xl no-print">
         <div class="flex items-start justify-between gap-3">
             <p id="portalToastText" class="text-xs font-extrabold text-slblue-950 whitespace-pre-line"></p>
@@ -159,7 +154,7 @@
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
             <div class="text-center space-y-1.5">
-                <div class="w-16 h-16 rounded-2xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-2xl shadow-lg mx-auto">
+                <div id="loginLogoBadge" class="w-16 h-16 rounded-2xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-2xl shadow-lg mx-auto overflow-hidden">
                     SL
                 </div>
                 <h2 class="text-lg font-black text-slblue-950 tracking-tight">STATE LIFE INSURANCE</h2>
@@ -261,7 +256,7 @@
     <header class="bg-gradient-to-r from-slblue-950 via-slblue-900 to-slblue-800 text-white shadow-lg border-b border-slblue-950 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-lg shadow">
+                <div id="headerLogoBadge" class="w-10 h-10 rounded-xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-lg shadow overflow-hidden shrink-0">
                     SL
                 </div>
                 <div>
@@ -289,7 +284,7 @@
     </header>
 
     <!-- CRYSTAL NAVIGATION TABS -->
-    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm sticky top-0 z-30 no-print">
+    <nav class="bg-white/95 border-b border-slate-200 shadow-sm sticky top-0 z-30 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 py-2">
             <div class="flex flex-wrap gap-1.5" id="navTabsContainer">
                 <button type="button" onclick="switchMainTab('areaHierarchy')" id="btn-tab-areaHierarchy" class="admin-only crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
@@ -347,12 +342,16 @@
     <!-- MAIN CONTENT CONTAINER -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
 
-        <!-- PUBLIC ROLLING BANNER & PUBLIC DOWNLOADS HUB (ACCESSIBLE WITHOUT LOGIN) -->
+        <!-- PUBLIC ROLLING BANNER & PUBLIC FORMS / DOWNLOADS HUB (ACCESSIBLE WITHOUT LOGIN) -->
         <section id="publicShowcaseSection" class="space-y-4 no-print">
             <!-- Rolling Pictures / Banner Slider -->
             <div class="crystal-card rounded-2xl overflow-hidden border border-slblue-200">
                 <div class="relative h-52 sm:h-64 bg-gradient-to-r from-slblue-950 via-slblue-800 to-slblue-900 text-white" id="rollingBannerBox">
                     <div id="rollingSlidesTrack" class="w-full h-full relative"></div>
+                    <!-- Admin Quick Delete Active Slide Button -->
+                    <button type="button" id="btnDeleteActiveSlide" onclick="deleteCurrentRollingSlide()" class="admin-only hidden absolute top-3 right-3 crystal-btn crystal-red px-3 py-1.5 rounded-xl text-xs font-bold z-20 flex items-center space-x-1" title="Delete Active Slide">
+                        <i class="fa-solid fa-trash"></i><span>Delete Slide</span>
+                    </button>
                     <button type="button" onclick="prevRollingSlide()" aria-label="Previous Slide" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center z-10">
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
@@ -363,53 +362,95 @@
                 </div>
             </div>
 
-            <!-- Public Downloads (Forms, Images, PNG, PDF) + Admin Upload Controls -->
+            <!-- Public Downloads (Forms, Proposal Forms, Claim Forms, Images, PNG, PDF) + Admin Upload Controls -->
             <div class="crystal-card rounded-2xl p-4 sm:p-5 space-y-3 border-l-4 border-slgold">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
                     <div>
                         <h3 class="text-sm sm:text-base font-black text-slblue-950 uppercase">
-                            <i class="fa-solid fa-cloud-arrow-down text-slblue-700 mr-1.5"></i>Public Downloads — Forms, Images, PNG &amp; PDFs
+                            <i class="fa-solid fa-file-arrow-down text-slblue-700 mr-1.5"></i>Forms &amp; Public Downloads — Forms, Images, PNG &amp; PDFs
                         </h3>
-                        <p class="text-[11px] text-slate-500">Har koi baghair login ke Forms, Images, PNG aur PDF files download kar sakta hai. Upload &amp; Manage sirf Admin ke paas hai.</p>
+                        <p class="text-[11px] text-slate-500">Har koi baghair login ke kisi bhi qisam ke Forms (Proposal, Claim, Medical, Circulars, Images, PNG, PDF) download kar sakta hai. Upload, Logo Reset &amp; Delete sirf Admin ke paas hai.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btnPublicAdminLogin" onclick="openAdminLoginPrompt()" class="crystal-btn crystal-blue px-3 py-1.5 rounded-xl text-xs font-bold">
                             <i class="fa-solid fa-user-lock mr-1"></i>Admin Login
                         </button>
                         <button type="button" onclick="toggleAdminMediaManager()" class="admin-only hidden crystal-btn crystal-emerald px-3 py-1.5 rounded-xl text-xs font-bold">
-                            <i class="fa-solid fa-upload mr-1"></i>Manage Slides &amp; Files
+                            <i class="fa-solid fa-sliders mr-1"></i>Upload Forms, Slides &amp; Logo
                         </button>
                     </div>
                 </div>
 
-                <!-- Admin Media & Rolling Slide Manager (Only visible when Admin logged in & toggled) -->
+                <!-- Admin Media, Forms, Rolling Slides & Logo Manager -->
                 <div id="adminMediaManagerPanel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- 1. Forms & Any File Upload -->
                         <form onsubmit="handleAddPublicFile(event)" class="bg-white p-3.5 rounded-xl border space-y-2.5">
-                            <p class="text-xs font-black text-slblue-950 uppercase">Upload Public File (Form / PDF / PNG / Image)</p>
-                            <input type="text" id="pubFileTitle" required placeholder="File Title (e.g. Proposal Form / Circular PDF)" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
+                            <p class="text-xs font-black text-slblue-950 uppercase"><i class="fa-solid fa-file-circle-plus text-emerald-600 mr-1"></i>1. Upload Form / File (Any Type)</p>
+                            <input type="text" id="pubFileTitle" required placeholder="Form / File Title (e.g. Proposal Form 2026)" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
                             <select id="pubFileCategory" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
-                                <option value="FORM">FORM</option>
-                                <option value="PDF">PDF</option>
+                                <option value="PROPOSAL FORM">PROPOSAL FORM</option>
+                                <option value="CLAIM FORM">CLAIM FORM</option>
+                                <option value="OFFICE FORM">OFFICE / GENERAL FORM</option>
+                                <option value="PDF DOCUMENT">PDF DOCUMENT</option>
                                 <option value="PNG / IMAGE">PNG / IMAGE</option>
-                                <option value="OTHER">OTHER FILE</option>
+                                <option value="OTHER FILE">OTHER FILE (WORD / EXCEL / ZIP)</option>
                             </select>
-                            <input type="file" id="pubFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.zip" required class="w-full text-xs">
-                            <button type="submit" class="crystal-btn crystal-emerald px-4 py-2 rounded-lg text-xs font-bold w-full">Upload for Public Download</button>
+                            <input type="file" id="pubFileInput" accept="*" required class="w-full text-xs">
+                            <p class="text-[10px] text-slate-500">Kisi bhi format (PDF, Word, Excel, PNG, JPG, ZIP) ka form upload karein — public foran download kar sakegi.</p>
+                            <button type="submit" class="crystal-btn crystal-emerald px-4 py-2 rounded-lg text-xs font-bold w-full">Upload Form for Public Download</button>
                         </form>
 
-                        <form onsubmit="handleAddRollingSlide(event)" class="bg-white p-3.5 rounded-xl border space-y-2.5">
-                            <p class="text-xs font-black text-slblue-950 uppercase">Add Rolling Picture Slide</p>
-                            <input type="text" id="slideTitleInput" required placeholder="Slide Heading (e.g. Area 7203 Business Campaign)" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
-                            <input type="text" id="slideSubtitleInput" placeholder="Short Caption / Message" class="w-full px-3 py-2 border rounded-lg text-xs">
-                            <input type="file" id="slideImageFile" accept="image/*" class="w-full text-xs">
-                            <input type="url" id="slideImageUrl" placeholder="Or Image URL (optional if file selected)" class="w-full px-3 py-2 border rounded-lg text-xs font-mono">
-                            <button type="submit" class="crystal-btn crystal-blue px-4 py-2 rounded-lg text-xs font-bold w-full">Add Rolling Slide</button>
-                        </form>
+                        <!-- 2. Rolling Picture Slide Upload & Delete List -->
+                        <div class="bg-white p-3.5 rounded-xl border space-y-2.5 flex flex-col justify-between">
+                            <form onsubmit="handleAddRollingSlide(event)" class="space-y-2.5">
+                                <p class="text-xs font-black text-slblue-950 uppercase"><i class="fa-solid fa-images text-slblue-700 mr-1"></i>2. Add / Delete Rolling Slide</p>
+                                <input type="text" id="slideTitleInput" required placeholder="Slide Heading (e.g. Area 7203 Business Campaign)" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
+                                <input type="text" id="slideSubtitleInput" placeholder="Short Caption / Message" class="w-full px-3 py-2 border rounded-lg text-xs">
+                                <input type="file" id="slideImageFile" accept="image/*" class="w-full text-xs">
+                                <input type="url" id="slideImageUrl" placeholder="Or Image URL (optional if file selected)" class="w-full px-3 py-2 border rounded-lg text-xs font-mono">
+                                <button type="submit" class="crystal-btn crystal-blue px-4 py-2 rounded-lg text-xs font-bold w-full">Upload &amp; Add Slide</button>
+                            </form>
+                            <div class="pt-2 border-t space-y-1.5">
+                                <p class="text-[11px] font-extrabold text-slate-700 uppercase">Uploaded Slides (Delete Option):</p>
+                                <div id="adminSlidesManageList" class="max-h-28 overflow-y-auto space-y-1"></div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Portal Logo Upload & Reset Option -->
+                        <div class="bg-white p-3.5 rounded-xl border space-y-2.5 flex flex-col justify-between">
+                            <form onsubmit="handleUpdatePortalLogo(event)" class="space-y-2.5">
+                                <p class="text-xs font-black text-slblue-950 uppercase"><i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i>3. Portal Logo Upload &amp; Reset</p>
+                                <div class="flex items-center space-x-3 bg-slate-50 p-2 rounded-lg border">
+                                    <div id="adminLogoPreviewBox" class="w-11 h-11 rounded-xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-base overflow-hidden shrink-0">SL</div>
+                                    <div class="text-[11px] text-slate-600">
+                                        <p class="font-bold text-slate-800">Current Portal Logo</p>
+                                        <p>Header aur Login screen par show hota hai.</p>
+                                    </div>
+                                </div>
+                                <input type="file" id="portalLogoFileInput" accept="image/*" class="w-full text-xs">
+                                <input type="url" id="portalLogoUrlInput" placeholder="Or Logo Image URL (PNG/JPG/SVG)" class="w-full px-3 py-2 border rounded-lg text-xs font-mono">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="submit" class="crystal-btn crystal-gold px-3 py-2 rounded-lg text-xs font-extrabold">Save Logo</button>
+                                    <button type="button" onclick="resetPortalLogo()" class="crystal-btn crystal-red px-3 py-2 rounded-lg text-xs font-bold">
+                                        <i class="fa-solid fa-rotate-left mr-1"></i>Reset Logo
+                                    </button>
+                                </div>
+                            </form>
+                            <p class="text-[10px] text-slate-500">Reset Logo dabane par wapas default <b>SL</b> gold emblem lag jayega.</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Downloadable Files Grid -->
+                <!-- Category Filter Pills for Public Forms & Downloads -->
+                <div class="flex flex-wrap items-center gap-1.5 pt-1" id="publicDownloadFilterBar">
+                    <button type="button" onclick="setPublicDownloadFilter('ALL')" data-cat="ALL" class="pub-cat-btn crystal-btn crystal-blue px-2.5 py-1 rounded-lg text-[11px] font-bold">All Files</button>
+                    <button type="button" onclick="setPublicDownloadFilter('FORM')" data-cat="FORM" class="pub-cat-btn crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold">Forms</button>
+                    <button type="button" onclick="setPublicDownloadFilter('PDF')" data-cat="PDF" class="pub-cat-btn crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold">PDFs</button>
+                    <button type="button" onclick="setPublicDownloadFilter('IMAGE')" data-cat="IMAGE" class="pub-cat-btn crystal-btn crystal-glass-light px-2.5 py-1 rounded-lg text-[11px] font-bold">Images / PNG</button>
+                </div>
+
+                <!-- Downloadable Forms & Files Grid -->
                 <div id="publicDownloadsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
             </div>
         </section>
@@ -942,7 +983,7 @@
     </main>
 
     <!-- COMPLETE WORKER EDIT MODAL -->
-    <div id="editModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="editModal" class="fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border-t-4 border-slblue-700">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 class="font-black text-slblue-950 text-sm uppercase" id="editModalTitle">Complete Edit Form</h3>
@@ -1039,7 +1080,7 @@
     </div>
 
     <!-- SINGLE POLICY ADD / EDIT MODAL -->
-    <div id="policyModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="policyModal" class="fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 border-t-4 border-slgold max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b pb-3">
                 <h3 class="font-black text-slblue-950 text-sm uppercase" id="policyModalTitle">Policy Holder Record Form</h3>
@@ -1107,7 +1148,7 @@
     </div>
 
     <!-- CLOUD URL QUICK MODAL -->
-    <div id="cloudConfigModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div id="cloudConfigModal" class="fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-4 hidden no-print">
         <div class="crystal-card rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div class="flex justify-between items-center border-b pb-2">
                 <h3 class="font-black text-sm text-slblue-950 uppercase">Google Sheets Cloud URL</h3>
@@ -1330,17 +1371,35 @@
         ];
 
         // =========================================================================
-        // 3. LIVE STATE & GOOGLE SHEET JSON SYNC (doGet / doPost)
+        // 3. LIVE STATE, PORTAL LOGO, SLIDES & FORMS PERSISTENCE
         // =========================================================================
         let liveWorkers = [];
         let liveBusiness = [];
         let livePolicies = [];
         let liveUsers = [];
+        let portalLogoUrl = "";
+        let publicDownloadFilter = "ALL";
 
         let currentUserSession = null;
-        let activeTab = 'areaHierarchy';
+        let activeTab = 'ssmHierarchy';
         let currentPolicyPage = 1;
         const POLICIES_PER_PAGE = 50;
+
+        let publicRollingSlides = [
+            {
+                title: "STATE LIFE AREA 7203 — LARKANA ZONE",
+                subtitle: "Public Portal: Rolling Updates, Forms, PNG/Images & PDF Downloads Available Without Login",
+                image: ""
+            },
+            {
+                title: "POLICYHOLDER & FIELD SUPPORT HUB",
+                subtitle: "Download Official Proposal Forms, Claim Forms & Circulars Instantly • Admin Protected Updates",
+                image: ""
+            }
+        ];
+        let publicDownloadFiles = [];
+        let rollingSlideIdx = 0;
+        let rollingTimer = null;
 
         function loadSeedIntoMemory() {
             liveWorkers = [];
@@ -1391,11 +1450,24 @@
             } else if (liveWorkers.length === 0) {
                 loadSeedIntoMemory();
             }
-            if (Array.isArray(data.policies)) {
+            if (Array.isArray(data.policies) && data.policies.length > 0) {
                 livePolicies = data.policies;
             }
             if (Array.isArray(data.users)) {
                 liveUsers = data.users;
+            }
+            if (typeof data.portalLogo === "string") {
+                portalLogoUrl = data.portalLogo;
+                try { localStorage.setItem("sl_area7203_logo", portalLogoUrl); } catch (_) {}
+                applyPortalLogoToUI();
+            }
+            if (Array.isArray(data.rollingSlides) && data.rollingSlides.length > 0) {
+                publicRollingSlides = data.rollingSlides;
+                renderRollingBanner();
+            }
+            if (Array.isArray(data.publicFiles)) {
+                publicDownloadFiles = data.publicFiles;
+                renderPublicDownloads();
             }
             return true;
         }
@@ -1415,8 +1487,10 @@
         const POLICY_CHUNK_SIZE = 500;
         const IDB_DB_NAME = "StateLifeArea7203Cache";
         const IDB_STORE_NAME = "snapshots";
+        let _cachedDbInstance = null;
 
         function openCacheDb() {
+            if (_cachedDbInstance) return Promise.resolve(_cachedDbInstance);
             return new Promise((resolve) => {
                 if (!window.indexedDB) return resolve(null);
                 const req = indexedDB.open(IDB_DB_NAME, 1);
@@ -1426,7 +1500,10 @@
                         db.createObjectStore(IDB_STORE_NAME);
                     }
                 };
-                req.onsuccess = () => resolve(req.result);
+                req.onsuccess = () => {
+                    _cachedDbInstance = req.result;
+                    resolve(_cachedDbInstance);
+                };
                 req.onerror = () => resolve(null);
             });
         }
@@ -1441,6 +1518,9 @@
                     business: liveBusiness,
                     policies: livePolicies,
                     users: liveUsers,
+                    portalLogo: portalLogoUrl,
+                    rollingSlides: publicRollingSlides,
+                    publicFiles: publicDownloadFiles,
                     cachedAt: Date.now()
                 }, CLOUD_SYNC_KEY);
             } catch (e) {
@@ -1516,7 +1596,7 @@
         }
 
         async function pushAffectedPolicyChunksToCloud(affectedIndices = [0], customMessage = "Policy Saved & Synced") {
-            await saveSnapshotToLocalCache();
+            saveSnapshotToLocalCache();
             const url = getCloudUrl();
             if (!url) return { ok: false, reason: "no_url" };
 
@@ -1538,15 +1618,7 @@
                     }
                 }
 
-                const metaSnapshot = {
-                    workers: liveWorkers,
-                    business: liveBusiness,
-                    policies: [],
-                    policyChunksCount: totalChunks,
-                    totalPoliciesCount: livePolicies.length,
-                    users: liveUsers,
-                    updatedAt: new Date().toISOString()
-                };
+                const metaSnapshot = buildMetaSnapshot(totalChunks);
                 const metaRes = await postJsonToCloud(url, {
                     key: CLOUD_SYNC_KEY,
                     data: metaSnapshot
@@ -1565,22 +1637,32 @@
             }
         }
 
+        function buildMetaSnapshot(totalChunks) {
+            // Include cloud-syncable slides & files (keep payload compact for Google Sheets cell limits)
+            const cloudSlides = publicRollingSlides.filter(s => !s.image || s.image.length < 25000);
+            const cloudFiles = publicDownloadFiles.filter(f => f.dataUrl && f.dataUrl.length < 32000);
+            return {
+                workers: liveWorkers,
+                business: liveBusiness,
+                policies: [],
+                policyChunksCount: totalChunks,
+                totalPoliciesCount: livePolicies.length,
+                users: liveUsers,
+                portalLogo: (portalLogoUrl && portalLogoUrl.length < 25000) ? portalLogoUrl : "",
+                rollingSlides: cloudSlides,
+                publicFiles: cloudFiles,
+                updatedAt: new Date().toISOString()
+            };
+        }
+
         async function pushStateToCloud(customMessage = "Online Live Sync Active (Google Sheets)", includePolicies = false) {
-            await saveSnapshotToLocalCache();
+            saveSnapshotToLocalCache();
             const url = getCloudUrl();
             if (!url) return { ok: false, reason: "no_url" };
             setCloudIndicator("syncing", "Saving to Google Sheet...");
             try {
                 const totalChunks = Math.ceil(livePolicies.length / POLICY_CHUNK_SIZE);
-                const metaSnapshot = {
-                    workers: liveWorkers,
-                    business: liveBusiness,
-                    policies: [],
-                    policyChunksCount: totalChunks,
-                    totalPoliciesCount: livePolicies.length,
-                    users: liveUsers,
-                    updatedAt: new Date().toISOString()
-                };
+                const metaSnapshot = buildMetaSnapshot(totalChunks);
 
                 const metaJson = await postJsonToCloud(url, {
                     key: CLOUD_SYNC_KEY,
@@ -1668,7 +1750,7 @@
 
             if (livePolicies.length === 0) {
                 const cached = await loadSnapshotFromLocalCache();
-                if (cached && Array.isArray(cached.policies) && cached.policies.length > 0) {
+                if (cached) {
                     applySnapshotData(cached);
                     _policyCacheRef = null;
                     renderActiveView();
@@ -1697,13 +1779,13 @@
                         if (mergedPolicies && mergedPolicies.length > 0) {
                             livePolicies = mergedPolicies;
                             _policyCacheRef = null;
-                            await saveSnapshotToLocalCache();
+                            saveSnapshotToLocalCache();
                             if (activeTab === 'policyHolders') {
                                 renderPolicyHolderTable(currentPolicyPage);
                             }
                         }
                     } else {
-                        await saveSnapshotToLocalCache();
+                        saveSnapshotToLocalCache();
                     }
 
                     setCloudIndicator("online", `Live Sync Ready — Policies: ${livePolicies.length}`);
@@ -1759,7 +1841,7 @@
         }
 
         // =========================================================================
-        // 4. AUTHENTICATION & ROLE PERMISSIONS
+        // 4. FAST AUTHENTICATION & ROLE PERMISSIONS (ZERO LOGIN LAG)
         // =========================================================================
         function closeLoginModal() {
             document.getElementById('loginOverlay').classList.add('hidden');
@@ -1779,7 +1861,7 @@
             });
         }
 
-        async function handlePortalLogin(e) {
+        function handlePortalLogin(e) {
             e.preventDefault();
             const u = document.getElementById('loginUser').value.trim();
             const p = document.getElementById('loginPass').value.trim();
@@ -1789,37 +1871,32 @@
             if (liveWorkers.length === 0) {
                 loadSeedIntoMemory();
             }
-            if (livePolicies.length === 0) {
-                const cached = await loadSnapshotFromLocalCache();
-                if (cached) applySnapshotData(cached);
-            }
+
+            let authenticatedSession = null;
 
             const customUser = liveUsers.find(usr =>
                 (String(usr.code).toLowerCase() === u.toLowerCase() || String(usr.email || '').toLowerCase() === u.toLowerCase()) &&
                 String(usr.password) === p
             );
             if (customUser) {
-                currentUserSession = { role: customUser.role, code: customUser.code, name: customUser.name };
-                document.getElementById('loginOverlay').classList.add('hidden');
-                applyRolePermissions();
-                return;
-            }
-
-            if (u.toLowerCase() === "talib7203" && p === "statelife123") {
-                currentUserSession = { role: "ADMIN", code: "7203", name: "USTAD TALIB HUSSAIN" };
-                document.getElementById('loginOverlay').classList.add('hidden');
-                applyRolePermissions();
-                return;
-            }
-
-            if (p === "12345") {
+                authenticatedSession = { role: customUser.role, code: customUser.code, name: customUser.name };
+            } else if (u.toLowerCase() === "talib7203" && p === "statelife123") {
+                authenticatedSession = { role: "ADMIN", code: "7203", name: "USTAD TALIB HUSSAIN" };
+            } else if (p === "12345") {
                 const worker = liveWorkers.find(w => String(w.code).trim() === u);
                 if (worker) {
-                    currentUserSession = { role: worker.role, code: worker.code, name: worker.name };
-                    document.getElementById('loginOverlay').classList.add('hidden');
-                    applyRolePermissions();
-                    return;
+                    authenticatedSession = { role: worker.role, code: worker.code, name: worker.name };
                 }
+            }
+
+            if (authenticatedSession) {
+                currentUserSession = authenticatedSession;
+                // Immediately hide login overlay first so UI responds in 0ms
+                document.getElementById('loginOverlay').classList.add('hidden');
+                requestAnimationFrame(() => {
+                    applyRolePermissions();
+                });
+                return;
             }
 
             fb.innerText = "❌ Ghalat User ID / Email ya Password! Dobara check karein.";
@@ -1881,6 +1958,7 @@
                 document.getElementById('btn-tab-srPersonal').classList.add('hidden');
                 switchMainTab('ssmHierarchy');
                 renderPublicDownloads();
+                renderAdminSlidesList();
                 return;
             }
 
@@ -1921,7 +1999,11 @@
                     switchMainTab('srPersonal');
                 }
             }
-            renderPublicDownloads();
+            // Defer secondary UI updates so dashboard renders instantaneously
+            requestAnimationFrame(() => {
+                renderPublicDownloads();
+                renderAdminSlidesList();
+            });
         }
 
         function logoutPortal() {
@@ -1982,7 +2064,7 @@
                 policyHolders: "Area 7203 Policy Holders Master Register"
             };
             document.getElementById('printReportTitle').innerText = titles[activeTab] || "Official Area 7203 Report";
-            setTimeout(() => window.print(), 200);
+            setTimeout(() => window.print(), 150);
         }
 
         document.addEventListener('keydown', function(e) {
@@ -2004,27 +2086,55 @@
         });
 
         // =========================================================================
-        // 6. HIERARCHY & BUSINESS CALCULATIONS
+        // 6. O(N) INDEXED HIERARCHY & BUSINESS CALCULATIONS (ULTRA FAST)
         // =========================================================================
         function formatCurrency(num) {
             return 'Rs. ' + Number(num || 0).toLocaleString('en-PK');
         }
 
-        function getWorkerDirectStats(workerCode, month, year) {
-            let monthFyp = 0, monthPol = 0, ytdFyp = 0, ytdPol = 0;
-            let monthPolNos = [];
-            liveBusiness.forEach(b => {
-                if (String(b.workerCode).trim() === String(workerCode).trim() && String(b.year).trim() === String(year).trim()) {
-                    ytdFyp += Number(b.fyp || 0);
-                    ytdPol += Number(b.pol || 0);
-                    if (String(b.month).trim().toUpperCase() === month) {
-                        monthFyp += Number(b.fyp || 0);
-                        monthPol += Number(b.pol || 0);
-                        if (b.policyNo) monthPolNos.push(String(b.policyNo));
-                    }
+        // Single O(N) pass over liveBusiness instead of O(Workers * Business)
+        function buildBusinessIndex(month, year) {
+            const index = new Map();
+            const targetMonth = String(month || '').trim().toUpperCase();
+            const targetYear = String(year || '').trim();
+
+            for (let i = 0; i < liveBusiness.length; i++) {
+                const b = liveBusiness[i];
+                if (String(b.year).trim() !== targetYear) continue;
+                const code = String(b.workerCode).trim();
+                let entry = index.get(code);
+                if (!entry) {
+                    entry = { monthFyp: 0, monthPol: 0, ytdFyp: 0, ytdPol: 0, polNos: [] };
+                    index.set(code, entry);
                 }
-            });
-            return { monthFyp, monthPol, ytdFyp, ytdPol, policyNos: monthPolNos.join(', ') };
+                const fypVal = Number(b.fyp || 0);
+                const polVal = Number(b.pol || 0);
+                entry.ytdFyp += fypVal;
+                entry.ytdPol += polVal;
+                if (String(b.month).trim().toUpperCase() === targetMonth) {
+                    entry.monthFyp += fypVal;
+                    entry.monthPol += polVal;
+                    if (b.policyNo) entry.polNos.push(String(b.policyNo));
+                }
+            }
+            return index;
+        }
+
+        function getStatsFromIndex(bizIndex, workerCode) {
+            const e = bizIndex.get(String(workerCode).trim());
+            if (!e) return { monthFyp: 0, monthPol: 0, ytdFyp: 0, ytdPol: 0, policyNos: '' };
+            return {
+                monthFyp: e.monthFyp,
+                monthPol: e.monthPol,
+                ytdFyp: e.ytdFyp,
+                ytdPol: e.ytdPol,
+                policyNos: e.polNos.join(', ')
+            };
+        }
+
+        function getWorkerDirectStats(workerCode, month, year) {
+            const idx = buildBusinessIndex(month, year);
+            return getStatsFromIndex(idx, workerCode);
         }
 
         function renderActiveView() {
@@ -2043,37 +2153,64 @@
         }
 
         function renderAreaHierarchyTables(month, year) {
-            const ssms = liveWorkers.filter(w => w.role === 'SSM');
-            const sms = liveWorkers.filter(w => w.role === 'SM');
-            const srs = liveWorkers.filter(w => w.role === 'SR');
+            const bizIndex = buildBusinessIndex(month, year);
+            const ssms = [];
+            const sms = [];
+            const srs = [];
+            const workerMap = new Map();
+
+            for (let i = 0; i < liveWorkers.length; i++) {
+                const w = liveWorkers[i];
+                workerMap.set(String(w.code), w);
+                if (w.role === 'SSM') ssms.push(w);
+                else if (w.role === 'SM') sms.push(w);
+                else if (w.role === 'SR') srs.push(w);
+            }
 
             let amMonthFyp = 0, amMonthPol = 0, amYtdFyp = 0, amYtdPol = 0;
 
+            // Group SRs by SM code in O(N)
+            const srsBySm = new Map();
             const srCalculated = srs.map(sr => {
-                const st = getWorkerDirectStats(sr.code, month, year);
-                const parentSm = sms.find(m => String(m.code) === String(sr.reportsToCode));
-                return { ...sr, parentSmName: parentSm ? parentSm.name : (sr.reportsToName || '-'), ...st };
+                const st = getStatsFromIndex(bizIndex, sr.code);
+                const smCode = String(sr.reportsToCode);
+                const parentSm = workerMap.get(smCode);
+                const item = { ...sr, parentSmName: parentSm ? parentSm.name : (sr.reportsToName || '-'), ...st };
+                if (!srsBySm.has(smCode)) srsBySm.set(smCode, []);
+                srsBySm.get(smCode).push(item);
+                return item;
             }).sort((a, b) => b.monthFyp - a.monthFyp);
 
+            // Group SMs by SSM code in O(N)
+            const smsBySsm = new Map();
             const smCalculated = sms.map(sm => {
-                const self = getWorkerDirectStats(sm.code, month, year);
-                const mySrs = srCalculated.filter(r => String(r.reportsToCode) === String(sm.code));
-                let mFyp = self.monthFyp + mySrs.reduce((s, x) => s + x.monthFyp, 0);
-                let mPol = self.monthPol + mySrs.reduce((s, x) => s + x.monthPol, 0);
-                let yFyp = self.ytdFyp + mySrs.reduce((s, x) => s + x.ytdFyp, 0);
-                let yPol = self.ytdPol + mySrs.reduce((s, x) => s + x.ytdPol, 0);
-                const parentSsm = ssms.find(s => String(s.code) === String(sm.reportsToCode));
-                return { ...sm, parentSsmName: parentSsm ? parentSsm.name : (sm.reportsToName || '-'), monthFyp: mFyp, monthPol: mPol, ytdFyp: yFyp, ytdPol: yPol };
+                const self = getStatsFromIndex(bizIndex, sm.code);
+                const mySrs = srsBySm.get(String(sm.code)) || [];
+                let mFyp = self.monthFyp, mPol = self.monthPol, yFyp = self.ytdFyp, yPol = self.ytdPol;
+                for (let i = 0; i < mySrs.length; i++) {
+                    mFyp += mySrs[i].monthFyp;
+                    mPol += mySrs[i].monthPol;
+                    yFyp += mySrs[i].ytdFyp;
+                    yPol += mySrs[i].ytdPol;
+                }
+                const ssmCode = String(sm.reportsToCode);
+                const parentSsm = workerMap.get(ssmCode);
+                const item = { ...sm, parentSsmName: parentSsm ? parentSsm.name : (sm.reportsToName || '-'), monthFyp: mFyp, monthPol: mPol, ytdFyp: yFyp, ytdPol: yPol };
+                if (!smsBySsm.has(ssmCode)) smsBySsm.set(ssmCode, []);
+                smsBySsm.get(ssmCode).push(item);
+                return item;
             }).sort((a, b) => b.monthFyp - a.monthFyp);
 
             const ssmCalculated = ssms.map(ssm => {
-                const self = getWorkerDirectStats(ssm.code, month, year);
-                const mySms = smCalculated.filter(m => String(m.reportsToCode) === String(ssm.code));
-                let mFyp = self.monthFyp + mySms.reduce((s, x) => s + x.monthFyp, 0);
-                let mPol = self.monthPol + mySms.reduce((s, x) => s + x.monthPol, 0);
-                let yFyp = self.ytdFyp + mySms.reduce((s, x) => s + x.ytdFyp, 0);
-                let yPol = self.ytdPol + mySms.reduce((s, x) => s + x.ytdPol, 0);
-
+                const self = getStatsFromIndex(bizIndex, ssm.code);
+                const mySms = smsBySsm.get(String(ssm.code)) || [];
+                let mFyp = self.monthFyp, mPol = self.monthPol, yFyp = self.ytdFyp, yPol = self.ytdPol;
+                for (let i = 0; i < mySms.length; i++) {
+                    mFyp += mySms[i].monthFyp;
+                    mPol += mySms[i].monthPol;
+                    yFyp += mySms[i].ytdFyp;
+                    yPol += mySms[i].ytdPol;
+                }
                 amMonthFyp += mFyp; amMonthPol += mPol;
                 amYtdFyp += yFyp; amYtdPol += yPol;
                 return { ...ssm, monthFyp: mFyp, monthPol: mPol, ytdFyp: yFyp, ytdPol: yPol };
@@ -2145,25 +2282,26 @@
         }
 
         function renderSsmUnitsHierarchy(month, year) {
+            const bizIndex = buildBusinessIndex(month, year);
             const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
             const isScopedRole = currentUserSession && !isAdmin && currentUserSession.role === 'SSM';
             const ssms = liveWorkers.filter(w => w.role === 'SSM' && (!isScopedRole || String(w.code) === String(currentUserSession.code)));
             const container = document.getElementById('ssmCardsContainer');
 
             container.innerHTML = ssms.map(ssm => {
-                const ssmSelf = getWorkerDirectStats(ssm.code, month, year);
+                const ssmSelf = getStatsFromIndex(bizIndex, ssm.code);
                 let unitMonthFyp = ssmSelf.monthFyp, unitMonthPol = ssmSelf.monthPol;
                 let unitYtdFyp = ssmSelf.ytdFyp, unitYtdPol = ssmSelf.ytdPol;
 
                 const mySms = liveWorkers.filter(w => w.role === 'SM' && String(w.reportsToCode) === String(ssm.code));
                 const smRows = mySms.map((sm, smIdx) => {
-                    const smSelf = getWorkerDirectStats(sm.code, month, year);
+                    const smSelf = getStatsFromIndex(bizIndex, sm.code);
                     let mFyp = smSelf.monthFyp, mPol = smSelf.monthPol;
                     let yFyp = smSelf.ytdFyp, yPol = smSelf.ytdPol;
 
                     const mySrs = liveWorkers.filter(w => w.role === 'SR' && String(w.reportsToCode) === String(sm.code));
                     const srRows = mySrs.map(sr => {
-                        const srSt = getWorkerDirectStats(sr.code, month, year);
+                        const srSt = getStatsFromIndex(bizIndex, sr.code);
                         mFyp += srSt.monthFyp; mPol += srSt.monthPol;
                         yFyp += srSt.ytdFyp; yPol += srSt.ytdPol;
                         return `
@@ -2236,19 +2374,20 @@
         }
 
         function renderSmTeamsHierarchy(month, year) {
+            const bizIndex = buildBusinessIndex(month, year);
             const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
             const isScopedRole = currentUserSession && !isAdmin && currentUserSession.role === 'SM';
             const sms = liveWorkers.filter(w => w.role === 'SM' && (!isScopedRole || String(w.code) === String(currentUserSession.code)));
             const container = document.getElementById('smCardsContainer');
 
             container.innerHTML = sms.map(sm => {
-                const smSelf = getWorkerDirectStats(sm.code, month, year);
+                const smSelf = getStatsFromIndex(bizIndex, sm.code);
                 let mFyp = smSelf.monthFyp, mPol = smSelf.monthPol;
                 let yFyp = smSelf.ytdFyp, yPol = smSelf.ytdPol;
 
                 const mySrs = liveWorkers.filter(w => w.role === 'SR' && String(w.reportsToCode) === String(sm.code));
                 const srRows = mySrs.map((sr, i) => {
-                    const srSt = getWorkerDirectStats(sr.code, month, year);
+                    const srSt = getStatsFromIndex(bizIndex, sr.code);
                     mFyp += srSt.monthFyp; mPol += srSt.monthPol;
                     yFyp += srSt.ytdFyp; yPol += srSt.ytdPol;
                     return `
@@ -2914,23 +3053,65 @@
         }
 
         // =========================================================================
-        // 10. PUBLIC ROLLING BANNER, PUBLIC DOWNLOADS & ADMIN GATE
+        // 10. PORTAL LOGO UPLOAD/RESET, ROLLING SLIDES (ADD & DELETE) & FORMS HUB
         // =========================================================================
-        let publicRollingSlides = [
-            {
-                title: "STATE LIFE AREA 7203 — LARKANA ZONE",
-                subtitle: "Public Portal: Rolling Updates, Forms, PNG/Images & PDF Downloads Available Without Login",
-                image: ""
-            },
-            {
-                title: "POLICYHOLDER & FIELD SUPPORT HUB",
-                subtitle: "Download Official Forms, Brochures & Circulars Instantly • Admin Protected Business & Policy Updates",
-                image: ""
+        function applyPortalLogoToUI() {
+            const targets = ['headerLogoBadge', 'loginLogoBadge', 'adminLogoPreviewBox'];
+            targets.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (portalLogoUrl) {
+                    el.innerHTML = `<img src="${portalLogoUrl}" alt="State Life Logo" onerror="this.parentElement.innerHTML='SL'" class="w-full h-full object-cover">`;
+                } else {
+                    el.innerHTML = 'SL';
+                }
+            });
+        }
+
+        async function handleUpdatePortalLogo(e) {
+            e.preventDefault();
+            if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
+                showToast("❌ Sirf Admin portal logo change kar sakta hai.");
+                return;
             }
-        ];
-        let publicDownloadFiles = [];
-        let rollingSlideIdx = 0;
-        let rollingTimer = null;
+            const fileInput = document.getElementById('portalLogoFileInput');
+            const urlInput = document.getElementById('portalLogoUrlInput').value.trim();
+
+            let newLogo = urlInput;
+            if (fileInput.files && fileInput.files[0]) {
+                newLogo = await new Promise((resolve) => {
+                    const r = new FileReader();
+                    r.onload = () => resolve(r.result);
+                    r.readAsDataURL(fileInput.files[0]);
+                });
+            }
+            if (!newLogo) {
+                showToast("⚠️ Pehle Logo ki file select karein ya URL likhein.");
+                return;
+            }
+            portalLogoUrl = newLogo;
+            try { localStorage.setItem("sl_area7203_logo", portalLogoUrl); } catch (_) {}
+            applyPortalLogoToUI();
+            e.target.reset();
+            await pushStateToCloud("Portal Logo Updated & Synced");
+            showToast("✅ Portal Logo update aur save ho gaya!");
+        }
+
+        async function resetPortalLogo() {
+            if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
+                showToast("❌ Sirf Admin logo reset kar sakta hai.");
+                return;
+            }
+            portalLogoUrl = "";
+            try { localStorage.removeItem("sl_area7203_logo"); } catch (_) {}
+            const fileInp = document.getElementById('portalLogoFileInput');
+            const urlInp = document.getElementById('portalLogoUrlInput');
+            if (fileInp) fileInp.value = '';
+            if (urlInp) urlInp.value = '';
+            applyPortalLogoToUI();
+            await pushStateToCloud("Portal Logo Reset to Default SL");
+            showToast("✅ Logo reset ho kar default SL emblem wapas lag gaya!");
+        }
 
         function openAdminLoginPrompt() {
             switchAuthTab('login');
@@ -2939,7 +3120,12 @@
 
         function toggleAdminMediaManager() {
             const panel = document.getElementById('adminMediaManagerPanel');
-            if (panel) panel.classList.toggle('hidden');
+            if (panel) {
+                panel.classList.toggle('hidden');
+                if (!panel.classList.contains('hidden')) {
+                    renderAdminSlidesList();
+                }
+            }
         }
 
         function renderRollingBanner() {
@@ -2949,15 +3135,16 @@
             if (!publicRollingSlides.length) {
                 track.innerHTML = '<div class="w-full h-full flex items-center justify-center text-sm font-bold">Area 7203 Portal</div>';
                 dots.innerHTML = '';
+                renderAdminSlidesList();
                 return;
             }
             if (rollingSlideIdx >= publicRollingSlides.length) rollingSlideIdx = 0;
             const slide = publicRollingSlides[rollingSlideIdx];
             track.innerHTML = `
                 <div class="w-full h-full relative flex items-end p-5 sm:p-7">
-                    ${slide.image ? `<img src="${slide.image}" alt="${slide.title}" class="absolute inset-0 w-full h-full object-cover opacity-45">` : ''}
-                    <div class="relative z-10 max-w-2xl bg-slblue-950/70 p-4 rounded-xl border border-white/15">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-slgold text-slblue-950 px-2 py-0.5 rounded">Area 7203 Highlight</span>
+                    ${slide.image ? `<img src="${slide.image}" alt="${slide.title}" class="absolute inset-0 w-full h-full object-cover opacity-50">` : ''}
+                    <div class="relative z-10 max-w-2xl bg-slblue-950/75 p-4 rounded-xl border border-white/15">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-slgold text-slblue-950 px-2 py-0.5 rounded">Area 7203 Highlight (${rollingSlideIdx + 1}/${publicRollingSlides.length})</span>
                         <h2 class="text-base sm:text-xl font-black mt-1.5">${slide.title}</h2>
                         <p class="text-xs text-blue-100 mt-1">${slide.subtitle || ''}</p>
                     </div>
@@ -2966,6 +3153,24 @@
             dots.innerHTML = publicRollingSlides.map((_, idx) => `
                 <button type="button" onclick="goRollingSlide(${idx})" class="w-2.5 h-2.5 rounded-full ${idx === rollingSlideIdx ? 'bg-slgold' : 'bg-white/50'}"></button>
             `).join('');
+            renderAdminSlidesList();
+        }
+
+        function renderAdminSlidesList() {
+            const list = document.getElementById('adminSlidesManageList');
+            if (!list) return;
+            if (!publicRollingSlides.length) {
+                list.innerHTML = `<p class="text-[11px] text-slate-400">Koi slide maujood nahi.</p>`;
+                return;
+            }
+            list.innerHTML = publicRollingSlides.map((s, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px]">
+                    <span class="font-bold text-slate-800 truncate">${idx + 1}. ${s.title}</span>
+                    <button type="button" onclick="deleteRollingSlideByIndex(${idx})" class="crystal-btn crystal-red px-2 py-0.5 rounded text-[10px] font-bold shrink-0" title="Delete Slide">
+                        <i class="fa-solid fa-trash mr-0.5"></i>Delete
+                    </button>
+                </div>
+            `).join('');
         }
 
         function goRollingSlide(idx) {
@@ -2973,11 +3178,13 @@
             renderRollingBanner();
         }
         function nextRollingSlide() {
-            rollingSlideIdx = (rollingSlideIdx + 1) % Math.max(1, publicRollingSlides.length);
+            if (!publicRollingSlides.length) return;
+            rollingSlideIdx = (rollingSlideIdx + 1) % publicRollingSlides.length;
             renderRollingBanner();
         }
         function prevRollingSlide() {
-            rollingSlideIdx = (rollingSlideIdx - 1 + Math.max(1, publicRollingSlides.length)) % Math.max(1, publicRollingSlides.length);
+            if (!publicRollingSlides.length) return;
+            rollingSlideIdx = (rollingSlideIdx - 1 + publicRollingSlides.length) % publicRollingSlides.length;
             renderRollingBanner();
         }
 
@@ -3004,13 +3211,33 @@
             rollingSlideIdx = publicRollingSlides.length - 1;
             renderRollingBanner();
             e.target.reset();
-            showToast("✅ Rolling slide add ho gayi!");
+            await pushStateToCloud("Rolling Slide Added & Synced");
+            showToast("✅ Rolling slide add aur save ho gayi!");
+        }
+
+        async function deleteRollingSlideByIndex(idx) {
+            if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
+                showToast("❌ Sirf Admin slide delete kar sakta hai.");
+                return;
+            }
+            if (idx < 0 || idx >= publicRollingSlides.length) return;
+            const removed = publicRollingSlides.splice(idx, 1);
+            if (rollingSlideIdx >= publicRollingSlides.length) {
+                rollingSlideIdx = Math.max(0, publicRollingSlides.length - 1);
+            }
+            renderRollingBanner();
+            await pushStateToCloud("Rolling Slide Deleted & Synced");
+            showToast(`🗑️ Slide "${removed[0]?.title || ''}" delete ho gayi!`);
+        }
+
+        function deleteCurrentRollingSlide() {
+            deleteRollingSlideByIndex(rollingSlideIdx);
         }
 
         function handleAddPublicFile(e) {
             e.preventDefault();
             if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
-                showToast("❌ Sirf Admin public files upload kar sakta hai.");
+                showToast("❌ Sirf Admin forms ya files upload kar sakta hai.");
                 return;
             }
             const title = document.getElementById('pubFileTitle').value.trim();
@@ -3019,27 +3246,46 @@
             const file = fileInput.files && fileInput.files[0];
             if (!file) return;
 
+            const sizeKb = Math.max(1, Math.round(file.size / 1024));
             const reader = new FileReader();
-            reader.onload = function() {
+            reader.onload = async function() {
                 publicDownloadFiles.unshift({
                     id: "FILE-" + Date.now(),
                     title,
                     category,
                     fileName: file.name,
+                    fileSize: sizeKb >= 1024 ? (sizeKb / 1024).toFixed(1) + " MB" : sizeKb + " KB",
                     mimeType: file.type || "application/octet-stream",
                     dataUrl: reader.result,
                     uploadedAt: new Date().toISOString().slice(0, 10)
                 });
                 renderPublicDownloads();
                 e.target.reset();
-                showToast("✅ File public download section mein add ho gayi!");
+                await pushStateToCloud("Form / File Uploaded & Synced");
+                showToast("✅ Form / File upload ho gayi! Ab public baghair login ke download kar sakti hai.");
             };
             reader.readAsDataURL(file);
         }
 
-        function deletePublicFile(id) {
+        async function deletePublicFile(id) {
             if (!currentUserSession || currentUserSession.role !== 'ADMIN') return;
             publicDownloadFiles = publicDownloadFiles.filter(f => f.id !== id);
+            renderPublicDownloads();
+            await pushStateToCloud("Public Form / File Deleted");
+            showToast("🗑️ Form / File delete ho gayi.");
+        }
+
+        function setPublicDownloadFilter(cat) {
+            publicDownloadFilter = cat;
+            document.querySelectorAll('.pub-cat-btn').forEach(btn => {
+                if (btn.getAttribute('data-cat') === cat) {
+                    btn.classList.remove('crystal-glass-light');
+                    btn.classList.add('crystal-blue');
+                } else {
+                    btn.classList.remove('crystal-blue');
+                    btn.classList.add('crystal-glass-light');
+                }
+            });
             renderPublicDownloads();
         }
 
@@ -3053,14 +3299,26 @@
                 else loginBtn.classList.remove('hidden');
             }
 
-            if (!publicDownloadFiles.length) {
-                grid.innerHTML = `<div class="col-span-full text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center">Abhi koi public form, image, PNG ya PDF upload nahi hua. Admin login karke "Manage Slides &amp; Files" se upload karein.</div>`;
+            const visibleFiles = publicDownloadFiles.filter(f => {
+                if (publicDownloadFilter === 'ALL') return true;
+                const cat = String(f.category || '').toUpperCase();
+                if (publicDownloadFilter === 'FORM') return cat.includes('FORM');
+                if (publicDownloadFilter === 'PDF') return cat.includes('PDF') || String(f.fileName || '').toLowerCase().endsWith('.pdf');
+                if (publicDownloadFilter === 'IMAGE') return cat.includes('IMAGE') || cat.includes('PNG');
+                return true;
+            });
+
+            if (!visibleFiles.length) {
+                grid.innerHTML = `<div class="col-span-full text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center">Is category mein abhi koi form ya file upload nahi hui. Admin login karke "Upload Forms, Slides &amp; Logo" se kisi bhi qisam ka form upload karein.</div>`;
                 return;
             }
-            grid.innerHTML = publicDownloadFiles.map(f => `
+            grid.innerHTML = visibleFiles.map(f => `
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slblue-100 text-slblue-900">${f.category}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slblue-100 text-slblue-900">${f.category}</span>
+                            ${f.fileSize ? `<span class="text-[10px] font-mono text-slate-500">${f.fileSize}</span>` : ''}
+                        </div>
                         <p class="text-xs font-extrabold text-slate-900 truncate mt-1">${f.title}</p>
                         <p class="text-[10px] text-slate-500 font-mono truncate">${f.fileName}</p>
                     </div>
@@ -3068,7 +3326,7 @@
                         <a href="${f.dataUrl}" download="${f.fileName}" class="crystal-btn crystal-emerald px-3 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center space-x-1">
                             <i class="fa-solid fa-download"></i><span>Download</span>
                         </a>
-                        ${isAdmin ? `<button type="button" onclick="deletePublicFile('${f.id}')" class="crystal-btn crystal-red px-2 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        ${isAdmin ? `<button type="button" onclick="deletePublicFile('${f.id}')" class="crystal-btn crystal-red px-2 py-1.5 rounded-lg text-[11px] font-bold" title="Delete File"><i class="fa-solid fa-trash"></i></button>` : ''}
                     </div>
                 </div>
             `).join('');
@@ -3094,6 +3352,7 @@
             }
             const month = document.getElementById('selectedMonthFilter')?.value || 'NOVEMBER';
             const year = document.getElementById('selectedYearFilter')?.value || '2026';
+            const bizIndex = buildBusinessIndex(month, year);
 
             const matches = liveWorkers.filter(w =>
                 ['SSM', 'SM', 'SR'].includes(String(w.role).toUpperCase()) &&
@@ -3107,7 +3366,7 @@
             }
             const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
             box.innerHTML = matches.map(w => {
-                const st = getWorkerDirectStats(w.code, month, year);
+                const st = getStatsFromIndex(bizIndex, w.code);
                 return `
                     <div class="flex flex-wrap items-center justify-between gap-2 bg-slblue-50/70 border border-slblue-200 rounded-xl px-3.5 py-2 text-xs">
                         <div>
@@ -3360,7 +3619,15 @@
         }
 
         // Fast Non-Blocking Boot
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const savedLogo = localStorage.getItem("sl_area7203_logo");
+                if (savedLogo) {
+                    portalLogoUrl = savedLogo;
+                    applyPortalLogoToUI();
+                }
+            } catch (_) {}
+
             loadSeedIntoMemory();
             renderRollingBanner();
             renderPublicDownloads();
@@ -3368,6 +3635,15 @@
                 rollingTimer = setInterval(nextRollingSlide, 5000);
             }
             applyRolePermissions();
+
+            // Pre-warm IndexedDB snapshot asynchronously so Admin login is instantaneous
+            loadSnapshotFromLocalCache().then(cached => {
+                if (cached) {
+                    applySnapshotData(cached);
+                    renderActiveView();
+                }
+            });
+
             if (DEFAULT_CLOUD_API_URL && !DEFAULT_CLOUD_API_URL.includes("YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN")) {
                 document.getElementById('cloudWebAppUrlInput').value = DEFAULT_CLOUD_API_URL;
                 setTimeout(() => syncFromCloud(false, true), 50);

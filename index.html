@@ -1,1696 +1,308 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>State Life Area 7203 Executive Cloud Portal</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" defer></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        slblue: { 50: '#eef6ff', 100: '#d9eaff', 500: '#0066cc', 600: '#004b99', 700: '#003875', 800: '#002855', 900: '#001a3a', 950: '#000e24' },
-                        slgold: '#d4af37'
-                    },
-                    fontFamily: { sans: ['Inter', 'sans-serif'] }
-                }
-            }
-        }
-    </script>
-    <style>
-        html, body {
-            overflow-anchor: none;
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #eef4fa;
-            color: #0f172a;
-            margin: 0;
-            padding: 0;
-        }
-        ::-webkit-scrollbar { width: 7px; height: 7px; }
-        ::-webkit-scrollbar-track { background: #e2e8f0; }
-        ::-webkit-scrollbar-thumb { background: #003875; border-radius: 4px; }
-
-        .crystal-btn {
-            position: relative;
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            box-shadow: 0 1px 3px rgba(0, 40, 85, 0.12);
-            cursor: pointer;
-        }
-        .crystal-btn:hover {
-            filter: brightness(1.04);
-        }
-        .crystal-blue { background: linear-gradient(135deg, #0052a5 0%, #002855 100%); color: #ffffff; }
-        .crystal-emerald { background: linear-gradient(135deg, #059669 0%, #046c4e 100%); color: #ffffff; }
-        .crystal-gold { background: linear-gradient(135deg, #d4af37 0%, #b48a18 100%); color: #001a3a; }
-        .crystal-red { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: #ffffff; }
-        .crystal-purple { background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%); color: #ffffff; }
-
-        .crystal-glass-light {
-            background: #ffffff;
-            border: 1px solid rgba(0, 56, 117, 0.18);
-            color: #002855;
-        }
-        .crystal-card {
-            background: #ffffff;
-            border: 1px solid #dbe6f2;
-            box-shadow: 0 1px 4px rgba(0, 32, 74, 0.05);
-        }
-        .fast-scroll-box {
-            max-height: 460px;
-            overflow-y: auto;
-            overflow-x: auto;
-            transform: translateZ(0);
-            will-change: scroll-position;
-        }
-        table { border-collapse: collapse; }
-
-        @media print {
-            @page { size: A4 portrait; margin: 10mm; }
-            body { background: white !important; }
-            body * { visibility: hidden !important; }
-            #printContainer, #printContainer * { visibility: visible !important; }
-            #printContainer {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: white !important;
-                box-shadow: none !important;
-                border: none !important;
-            }
-            .fast-scroll-box { max-height: none !important; overflow: visible !important; }
-            .print-header { display: block !important; }
-            .no-print { display: none !important; }
-            table { font-size: 10px !important; }
-        }
-
-        #loginOverlay.hidden, #cloudConfigModal.hidden { display: none !important; }
-        #loginOverlay { position: fixed !important; inset: 0 !important; z-index: 99999 !important; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>State Life Area 7203 Normal Portal</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef4fa;
+      color: #0f172a;
+    }
+    header {
+      background: #002855;
+      color: #ffffff;
+      padding: 12px 18px;
+    }
+    header h1 { margin: 0; font-size: 16px; }
+    header p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
+    nav {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 18px;
+    }
+    button {
+      border: 1px solid #003875;
+      background: #003875;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+    button.light {
+      background: #f8fafc;
+      color: #002855;
+      border-color: #94a3b8;
+    }
+    button.green {
+      background: #047857;
+      border-color: #047857;
+    }
+    main {
+      max-width: 1160px;
+      margin: 14px auto;
+      padding: 0 12px;
+    }
+    .panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      background: #002855;
+      color: #ffffff;
+      text-align: left;
+      padding: 8px;
+    }
+    td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .right { text-align: right; }
+    .hidden { display: none; }
+    input, select {
+      padding: 6px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    @media print {
+      nav, .no-print { display: none !important; }
+      body { background: #ffffff; }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+  <header>
+    <h1>STATE LIFE INSURANCE — AREA 7203 PORTAL</h1>
+    <p>Jacobabad Sector | Larkana Zone</p>
+  </header>
 
-    <!-- LIVE CLOUD SYNC STATUS BAR -->
-    <div id="syncBanner" class="bg-slblue-950 text-white text-[11px] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 no-print border-b border-slblue-800">
-        <div class="flex items-center space-x-2">
-            <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span id="cloudStatusText" class="font-semibold">Cloud Status: Ready</span>
-        </div>
-        <div class="flex items-center space-x-3 text-[10px] text-blue-200">
-            <span><kbd class="bg-slblue-800 px-1.5 py-0.5 rounded border border-slblue-600 text-white font-mono">F10</kbd> Online Save</span>
-            <span><kbd class="bg-slblue-800 px-1.5 py-0.5 rounded border border-slblue-600 text-white font-mono">F9</kbd> PDF Print View</span>
-            <button type="button" onclick="openCloudConfigModal()" class="text-slgold hover:underline font-bold"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>Cloud Link Setup</button>
-        </div>
+  <nav class="no-print">
+    <button type="button" id="btn-hierarchy" onclick="openTab('hierarchy')">Hierarchy</button>
+    <button type="button" class="light" id="btn-policies" onclick="openTab('policies')">Policy Record</button>
+    <button type="button" class="light" id="btn-addPolicy" onclick="openTab('addPolicy')">New Policy Entry</button>
+    <button type="button" class="light" id="btn-addWorker" onclick="openTab('addWorker')">Add Worker</button>
+    <button type="button" class="green" onclick="saveData()">Save (F10)</button>
+    <button type="button" class="light" onclick="window.print()">Print (F9)</button>
+  </nav>
+
+  <main>
+    <div class="panel no-print">
+      <strong>Summary:</strong>
+      <span id="summaryText" style="margin-left:8px;font-size:12px;">Loading...</span>
     </div>
 
-    <!-- TOAST / MESSAGE BANNER -->
-    <div id="portalToast" class="hidden fixed bottom-5 right-5 z-[999999] max-w-md crystal-card border-l-4 border-slgold rounded-2xl p-4 shadow-xl no-print">
-        <div class="flex items-start justify-between gap-3">
-            <p id="portalToastText" class="text-xs font-extrabold text-slblue-950 whitespace-pre-line"></p>
-            <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-700 text-xs font-bold"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-    </div>
+    <section id="tab-hierarchy" class="panel">
+      <div class="no-print" style="margin-bottom:8px;">
+        <strong>Area 7203 Hierarchy</strong>
+        <input type="text" id="hFilter" placeholder="Search code or name..." onkeyup="drawHierarchy()" style="margin-left:10px;" />
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Cadre</th>
+            <th>Name</th>
+            <th>Boss</th>
+            <th class="right">Month FYP</th>
+            <th class="right">YTD FYP</th>
+          </tr>
+        </thead>
+        <tbody id="hBody"></tbody>
+      </table>
+    </section>
 
-    <!-- SECURITY LOGIN / SIGNUP / FORGOT PASSWORD LOCK SCREEN -->
-    <div id="loginOverlay" class="hidden bg-slate-900/90 flex items-center justify-center p-4 overflow-y-auto">
-        <div class="crystal-card rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border-t-4 border-slgold space-y-5 my-auto relative">
-            <button type="button" onclick="closeLoginModal()" aria-label="Close Login" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-            <div class="text-center space-y-1.5">
-                <div class="w-16 h-16 rounded-2xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-2xl shadow mx-auto">
-                    SL
-                </div>
-                <h2 class="text-lg font-black text-slblue-950 tracking-tight">STATE LIFE INSURANCE</h2>
-                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Area 7203 Cloud Portal | Executive &amp; Field Access</p>
-            </div>
+    <section id="tab-policies" class="panel hidden">
+      <div class="no-print" style="margin-bottom:8px;">
+        <strong>Policy Holder Record</strong>
+        <input type="text" id="pFilter" placeholder="Search policy or holder..." onkeyup="drawPolicies()" style="margin-left:10px;" />
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Policy No</th>
+            <th>Holder Name</th>
+            <th>SR Code</th>
+            <th>Period</th>
+            <th class="right">FYP (Rs.)</th>
+          </tr>
+        </thead>
+        <tbody id="pBody"></tbody>
+      </table>
+    </section>
 
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                <button type="button" onclick="switchAuthTab('login')" id="authTab-login" class="crystal-btn crystal-blue py-2 rounded-lg text-xs font-bold">Login</button>
-                <button type="button" onclick="switchAuthTab('signup')" id="authTab-signup" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">Sign Up</button>
-                <button type="button" onclick="switchAuthTab('forgot')" id="authTab-forgot" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">Forgot Pass</button>
-            </div>
+    <section id="tab-addPolicy" class="panel hidden">
+      <strong>New Business Entry</strong>
+      <form onsubmit="createPolicy(event)" style="margin-top:8px;">
+        <input type="text" id="pNo" required placeholder="Policy / FPR No" />
+        <input type="text" id="pHolder" required placeholder="Policy Holder Name" />
+        <select id="pWorker"></select>
+        <input type="number" id="pFyp" required min="1" placeholder="FYP Amount" />
+        <input type="text" id="pPeriod" value="OCTOBER 2026" placeholder="Period" />
+        <button type="submit" class="green">Save Policy</button>
+      </form>
+    </section>
 
-            <form id="form-login" onsubmit="handlePortalLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Worker Code / Email / Admin ID</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-user-shield"></i></span>
-                        <input type="text" id="loginUser" required placeholder="e.g. talib7203 ya Worker Code / Email" class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none focus:border-slblue-700">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-lock"></i></span>
-                        <input type="password" id="loginPass" required placeholder="Enter Password" class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none focus:border-slblue-700">
-                    </div>
-                </div>
-                <p id="loginFeedback" class="text-xs font-bold text-center hidden"></p>
-                <button type="submit" id="btnLoginSubmit" class="w-full crystal-btn crystal-blue font-bold py-3 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    <span>Login to Online Portal</span>
-                </button>
-            </form>
+    <section id="tab-addWorker" class="panel hidden">
+      <strong>Add / Update Worker</strong>
+      <form onsubmit="createWorker(event)" style="margin-top:8px;">
+        <input type="text" id="wCode" required placeholder="Worker Code" />
+        <input type="text" id="wName" required placeholder="Worker Name" />
+        <select id="wCadre">
+          <option value="SR">SR</option>
+          <option value="SM">SM</option>
+          <option value="SSM">SSM</option>
+        </select>
+        <input type="text" id="wBoss" placeholder="Boss Code" />
+        <input type="number" id="wMFyp" value="0" min="0" placeholder="Month FYP" />
+        <input type="number" id="wYFyp" value="0" min="0" placeholder="YTD FYP" />
+        <button type="submit">Save Worker</button>
+      </form>
+    </section>
+  </main>
 
-            <form id="form-signup" onsubmit="handlePortalSignup(event)" class="space-y-3 hidden">
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Worker Code</label>
-                        <input type="text" id="signupCode" required placeholder="e.g. 05734323" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold outline-none focus:border-slblue-700">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Designation</label>
-                        <select id="signupRole" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold outline-none focus:border-slblue-700">
-                            <option value="SSM">SSM</option>
-                            <option value="SM">SM</option>
-                            <option value="SR" selected>SR</option>
-                        </select>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Full Name</label>
-                    <input type="text" id="signupName" required placeholder="Apna Poora Naam Likhein" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold uppercase outline-none focus:border-slblue-700">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Email Address</label>
-                    <input type="email" id="signupEmail" required placeholder="yourname@gmail.com" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold outline-none focus:border-slblue-700">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Create Password</label>
-                    <input type="password" id="signupPass" required placeholder="Naya Password Rakhein" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold outline-none focus:border-slblue-700">
-                </div>
-                <p id="signupFeedback" class="text-xs font-bold text-center hidden"></p>
-                <button type="submit" class="w-full crystal-btn crystal-emerald font-bold py-3 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-user-plus"></i>
-                    <span>Create Account</span>
-                </button>
-            </form>
+  <script>
+    var workers = JSON.parse(localStorage.getItem('sl7203_simple_workers') || 'null') || [
+      { code: '972630', cadre: 'SM', name: 'Ameet Kumar', boss: 'AM-7203', mFyp: 145000, yFyp: 980000 },
+      { code: '5734323', cadre: 'SR', name: 'Deepak Kumar', boss: '972630', mFyp: 85000, yFyp: 540000 },
+      { code: '720301', cadre: 'SSM', name: 'Muhammad Akram', boss: 'AM-7203', mFyp: 220000, yFyp: 1450000 },
+      { code: '720302', cadre: 'SR', name: 'Mir Hazar', boss: '720301', mFyp: 62000, yFyp: 410000 },
+      { code: '720303', cadre: 'SR', name: 'Safiullah', boss: '972630', mFyp: 58000, yFyp: 390000 }
+    ];
 
-            <form id="form-forgot" onsubmit="handleForgotPassword(event)" class="space-y-4 hidden">
-                <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl text-xs text-slblue-900">
-                    Apna registered <b>Email Address</b> likhein. Password reset record cloud mein update ho jayega.
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Registered Email Address</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-envelope"></i></span>
-                        <input type="email" id="forgotEmail" required placeholder="yourname@gmail.com" class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none focus:border-slblue-700">
-                    </div>
-                </div>
-                <p id="forgotFeedback" class="text-xs font-bold text-center hidden"></p>
-                <button type="submit" class="w-full crystal-btn crystal-gold font-extrabold py-3 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    <span>Reset Password</span>
-                </button>
-            </form>
-        </div>
-    </div>
+    var policies = JSON.parse(localStorage.getItem('sl7203_simple_policies') || 'null') || [
+      { polNo: 'FPR-7203-001', holder: 'Abdul Rehman', srCode: '5734323', period: 'OCTOBER 2026', fyp: 45000 },
+      { polNo: 'FPR-7203-002', holder: 'Ghulam Mustafa', srCode: '720302', period: 'OCTOBER 2026', fyp: 32000 }
+    ];
 
-    <!-- TOP HEADER -->
-    <header class="bg-gradient-to-r from-slblue-950 via-slblue-900 to-slblue-800 text-white shadow no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-lg">
-                    SL
-                </div>
-                <div>
-                    <h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-tight">STATE LIFE INSURANCE CORPORATION</h1>
-                    <p class="text-[10px] sm:text-xs text-blue-200 font-medium">Area 7203 Live Online Cloud Portal | Larkana Zone</p>
-                </div>
-            </div>
+    function fmt(n) {
+      return 'Rs. ' + (Number(n) || 0).toLocaleString('en-PK');
+    }
 
-            <div class="flex items-center space-x-2">
-                <span id="loggedInBadge" class="hidden md:inline-block bg-slblue-800 border border-slblue-600 text-slgold text-[11px] font-bold px-3 py-1.5 rounded-xl">PUBLIC / ADMIN PORTAL</span>
-                <button type="button" onclick="syncFromCloud(true)" class="crystal-btn crystal-emerald text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="Refresh Live Data">
-                    <i class="fa-solid fa-arrows-rotate"></i><span class="hidden sm:inline">Live Sync</span>
-                </button>
-                <button type="button" onclick="triggerPdfPrintView()" class="crystal-btn crystal-gold text-xs font-extrabold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="PDF Print View (F9)">
-                    <i class="fa-solid fa-file-pdf"></i><span class="hidden sm:inline">PDF Print (F9)</span>
-                </button>
-                <button type="button" id="btnHeaderLogin" onclick="openAdminLoginPrompt()" class="crystal-btn crystal-blue text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="Login">
-                    <i class="fa-solid fa-right-to-bracket"></i><span>Login</span>
-                </button>
-                <button type="button" id="btnHeaderLogout" onclick="logoutPortal()" class="hidden crystal-btn crystal-red text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1.5" title="Logout">
-                    <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
-                </button>
-            </div>
-        </div>
-    </header>
+    function saveData() {
+      localStorage.setItem('sl7203_simple_workers', JSON.stringify(workers));
+      localStorage.setItem('sl7203_simple_policies', JSON.stringify(policies));
+      alert('Save ho gaya.');
+    }
 
-    <!-- NAVIGATION TABS -->
-    <nav class="bg-white border-b border-slate-200 shadow-sm z-30 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 py-2">
-            <div class="flex flex-wrap gap-1.5" id="navTabsContainer">
-                <button type="button" onclick="switchMainTab('areaHierarchy')" id="btn-tab-areaHierarchy" class="admin-only crystal-btn crystal-blue px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-sitemap"></i><span>01. Business &amp; AM Hierarchy</span>
-                </button>
-                <button type="button" onclick="switchMainTab('ssmHierarchy')" id="btn-tab-ssmHierarchy" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-user-tie"></i><span>02. SSM Units</span>
-                </button>
-                <button type="button" onclick="switchMainTab('smHierarchy')" id="btn-tab-smHierarchy" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-users-gear"></i><span>03. SM Teams</span>
-                </button>
-                <button type="button" onclick="switchMainTab('srPersonal')" id="btn-tab-srPersonal" class="hidden crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-user"></i><span>My Business Report</span>
-                </button>
-                <button type="button" onclick="switchMainTab('newBusinessEntry')" id="btn-tab-newBusinessEntry" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-file-circle-plus text-emerald-600"></i><span>04. New Business Entry</span>
-                </button>
-                <button type="button" onclick="switchMainTab('addWorker')" id="btn-tab-addWorker" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-user-plus text-slblue-700"></i><span>05. Add Worker</span>
-                </button>
-                <button type="button" onclick="switchMainTab('policyHolders')" id="btn-tab-policyHolders" class="crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-folder-open text-amber-600"></i><span>06. Policy Holder Record</span>
-                </button>
-                <button type="button" onclick="switchMainTab('adminPasswords')" id="btn-tab-adminPasswords" class="admin-only crystal-btn crystal-glass-light px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5">
-                    <i class="fa-solid fa-key text-purple-700"></i><span>07. Passwords &amp; Cloud</span>
-                </button>
-            </div>
+    function drawSummary() {
+      var m = 0, y = 0, i;
+      for (i = 0; i < workers.length; i++) {
+        m += Number(workers[i].mFyp) || 0;
+        y += Number(workers[i].yFyp) || 0;
+      }
+      document.getElementById('summaryText').innerHTML =
+        'Month FYP: <b>' + fmt(m) + '</b> | YTD FYP: <b>' + fmt(y) + '</b> | Workers: <b>' + workers.length + '</b> | Policies: <b>' + policies.length + '</b>';
+    }
 
-            <div class="flex items-center space-x-2">
-                <label class="text-[11px] font-extrabold text-slate-600 uppercase">Period:</label>
-                <select id="selectedMonthFilter" onchange="renderActiveView()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slblue-800 outline-none focus:border-slblue-600">
-                    <option value="JANUARY">JANUARY</option>
-                    <option value="FEBRUARY">FEBRUARY</option>
-                    <option value="MARCH">MARCH</option>
-                    <option value="APRIL">APRIL</option>
-                    <option value="MAY">MAY</option>
-                    <option value="JUNE">JUNE</option>
-                    <option value="JULY">JULY</option>
-                    <option value="AUGUST">AUGUST</option>
-                    <option value="SEPTEMBER">SEPTEMBER</option>
-                    <option value="OCTOBER" selected>OCTOBER</option>
-                    <option value="NOVEMBER">NOVEMBER</option>
-                    <option value="DECEMBER">DECEMBER</option>
-                </select>
-                <select id="selectedYearFilter" onchange="renderActiveView()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slblue-800 outline-none focus:border-slblue-600">
-                    <option value="2025">2025</option>
-                    <option value="2026" selected>2026</option>
-                    <option value="2027">2027</option>
-                </select>
-            </div>
-        </div>
-    </nav>
+    function openTab(name) {
+      var tabs = ['hierarchy', 'policies', 'addPolicy', 'addWorker'], i;
+      for (i = 0; i < tabs.length; i++) {
+        document.getElementById('tab-' + tabs[i]).className = (tabs[i] === name) ? 'panel' : 'panel hidden';
+        document.getElementById('btn-' + tabs[i]).className = (tabs[i] === name) ? '' : 'light';
+      }
+      if (name === 'hierarchy') drawHierarchy();
+      if (name === 'policies') drawPolicies();
+      if (name === 'addPolicy') loadWorkersSelect();
+    }
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 space-y-5">
-
-        <!-- PUBLIC ROLLING BANNER & PUBLIC DOWNLOADS HUB -->
-        <section id="publicShowcaseSection" class="space-y-4 no-print">
-            <div class="crystal-card rounded-2xl overflow-hidden border border-slblue-200">
-                <div class="relative h-44 sm:h-52 bg-gradient-to-r from-slblue-950 via-slblue-800 to-slblue-900 text-white" id="rollingBannerBox">
-                    <div id="rollingSlidesTrack" class="w-full h-full relative"></div>
-                    <button type="button" onclick="prevRollingSlide()" aria-label="Previous Slide" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center z-10">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </button>
-                    <button type="button" onclick="nextRollingSlide()" aria-label="Next Slide" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center z-10">
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </button>
-                    <div id="rollingDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex space-x-2 z-10"></div>
-                </div>
-            </div>
-
-            <div class="crystal-card rounded-2xl p-4 sm:p-5 space-y-3 border-l-4 border-slgold">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-black text-slblue-950 uppercase">
-                            <i class="fa-solid fa-cloud-arrow-down text-slblue-700 mr-1.5"></i>Public Downloads — Forms, Images, PNG &amp; PDFs
-                        </h3>
-                        <p class="text-[11px] text-slate-500">Har koi baghair login ke Forms, Images, PNG aur PDF files download kar sakta hai.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" id="btnPublicAdminLogin" onclick="openAdminLoginPrompt()" class="crystal-btn crystal-blue px-3 py-1.5 rounded-xl text-xs font-bold">
-                            <i class="fa-solid fa-user-lock mr-1"></i>Admin Login
-                        </button>
-                        <button type="button" onclick="toggleAdminMediaManager()" class="admin-only hidden crystal-btn crystal-emerald px-3 py-1.5 rounded-xl text-xs font-bold">
-                            <i class="fa-solid fa-upload mr-1"></i>Manage Slides &amp; Files
-                        </button>
-                    </div>
-                </div>
-
-                <div id="adminMediaManagerPanel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <form onsubmit="handleAddPublicFile(event)" class="bg-white p-3.5 rounded-xl border space-y-2.5">
-                            <p class="text-xs font-black text-slblue-950 uppercase">Upload Public File (Form / PDF / PNG / Image)</p>
-                            <input type="text" id="pubFileTitle" required placeholder="File Title" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
-                            <select id="pubFileCategory" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
-                                <option value="FORM">FORM</option>
-                                <option value="PDF">PDF</option>
-                                <option value="PNG / IMAGE">PNG / IMAGE</option>
-                                <option value="OTHER">OTHER FILE</option>
-                            </select>
-                            <input type="file" id="pubFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.zip" required class="w-full text-xs">
-                            <button type="submit" class="crystal-btn crystal-emerald px-4 py-2 rounded-lg text-xs font-bold w-full">Upload for Public Download</button>
-                        </form>
-
-                        <form onsubmit="handleAddRollingSlide(event)" class="bg-white p-3.5 rounded-xl border space-y-2.5">
-                            <p class="text-xs font-black text-slblue-950 uppercase">Add Rolling Picture Slide</p>
-                            <input type="text" id="slideTitleInput" required placeholder="Slide Heading" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
-                            <input type="text" id="slideSubtitleInput" placeholder="Short Caption / Message" class="w-full px-3 py-2 border rounded-lg text-xs">
-                            <input type="file" id="slideImageFile" accept="image/*" class="w-full text-xs">
-                            <input type="url" id="slideImageUrl" placeholder="Or Image URL (optional)" class="w-full px-3 py-2 border rounded-lg text-xs font-mono">
-                            <button type="submit" class="crystal-btn crystal-blue px-4 py-2 rounded-lg text-xs font-bold w-full">Add Rolling Slide</button>
-                        </form>
-                    </div>
-                </div>
-
-                <div id="publicDownloadsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-            </div>
-        </section>
-
-        <!-- SSM / SM / SR SEARCH BAR -->
-        <section id="hierarchySearchSection" class="crystal-card rounded-2xl p-4 no-print">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h3 class="text-xs font-black uppercase text-slblue-950">
-                        <i class="fa-solid fa-magnifying-glass text-slblue-700 mr-1.5"></i>SSM, SM &amp; SR Search (Name ya Code / ID Se)
-                    </h3>
-                    <p class="text-[11px] text-slate-500">Kisi bhi SSM, SM ya SR ka Name ya Code likh kar search karein (top 20 fast results).</p>
-                </div>
-                <div class="flex items-center gap-2 sm:w-96">
-                    <input type="text" id="hierarchySearchInput" oninput="debouncedHierarchySearch()" placeholder="Search SSM, SM, SR by Name or Code..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-slblue-700">
-                    <button type="button" onclick="clearHierarchySearch()" class="crystal-btn crystal-glass-light px-3 py-2 rounded-xl text-xs font-bold">Clear</button>
-                </div>
-            </div>
-            <div id="hierarchySearchResultsBox" class="hidden mt-3 pt-3 border-t border-slate-200 space-y-2"></div>
-        </section>
-
-        <!-- AM HIERARCHY & BUSINESS SUMMARY CARDS -->
-        <div id="businessStatsOverview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
-            <div class="crystal-card p-4 rounded-2xl border-l-4 border-slblue-700">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase text-slate-500">AM Area For The Month</p>
-                        <h3 id="statMonthFyp" class="text-xl font-black text-slblue-800 mt-1">Rs. 0</h3>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl crystal-blue text-white flex items-center justify-center">
-                        <i class="fa-solid fa-sack-dollar"></i>
-                    </div>
-                </div>
-                <p class="text-xs font-bold text-slblue-600 mt-2" id="statMonthPol">0 Policies</p>
-            </div>
-
-            <div class="crystal-card p-4 rounded-2xl border-l-4 border-emerald-600">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase text-slate-500">AM Area Up To Year (YTD)</p>
-                        <h3 id="statYtdFyp" class="text-xl font-black text-emerald-700 mt-1">Rs. 0</h3>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl crystal-emerald text-white flex items-center justify-center">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </div>
-                </div>
-                <p class="text-xs font-bold text-emerald-700 mt-2" id="statYtdPol">0 YTD Policies</p>
-            </div>
-
-            <div class="crystal-card p-4 rounded-2xl border-l-4 border-purple-700">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase text-slate-500">Area 7203 Hierarchy</p>
-                        <h3 id="statCadreCounts" class="text-lg font-black text-purple-800 mt-1">0 SSM | 0 SM</h3>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl crystal-purple text-white flex items-center justify-center">
-                        <i class="fa-solid fa-sitemap"></i>
-                    </div>
-                </div>
-                <p class="text-xs font-bold text-slate-600 mt-2" id="statSrCount">0 Sales Representatives (SRs)</p>
-            </div>
-
-            <div class="crystal-card p-4 rounded-2xl flex flex-col justify-center space-y-2">
-                <button type="button" onclick="triggerPdfPrintView()" class="w-full crystal-btn crystal-blue font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-file-pdf text-sm"></i>
-                    <span>PDF Print View (F9)</span>
-                </button>
-                <p class="text-[10px] text-center text-slate-500 font-semibold">AM: Dr. Shafi Muhammad Maairi | Area 7203</p>
-            </div>
-        </div>
-
-        <!-- PRINTABLE CONTAINER WRAPPER -->
-        <div id="printContainer" class="crystal-card rounded-2xl p-5 sm:p-6 space-y-6">
-
-            <div class="print-header hidden border-b-2 border-slblue-950 pb-3 mb-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-lg font-black text-slblue-950">STATE LIFE INSURANCE CORPORATION OF PAKISTAN</h2>
-                        <p class="text-xs font-bold text-slate-700">Area 7203 (Jacobabad) — Larkana Zone | AM: Dr. Shafi Muhammad Maairi</p>
-                    </div>
-                    <div class="text-right text-xs font-bold text-slate-700">
-                        <p id="printPeriodLabel">Period: OCTOBER 2026</p>
-                        <p id="printDateLabel"></p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- VIEW 1: BUSINESS & AM HIERARCHY -->
-            <section id="view-areaHierarchy" class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">01. Area 7203 Business &amp; AM Hierarchy</h2>
-                        <p class="text-xs text-slate-500">Fast paginated view — scroll lag kam karne ke liye 30 rows per page.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 no-print">
-                        <button type="button" onclick="toggleShowAllHierarchy()" id="btnToggleAllHierarchy" class="crystal-btn crystal-glass-light px-3 py-2 rounded-xl text-xs font-bold">
-                            Show All Rows
-                        </button>
-                        <button type="button" onclick="exportTableToExcel('areaHierarchyTable', 'Area_7203_Business_Report')" class="crystal-btn crystal-emerald px-3 py-2 rounded-xl text-xs font-bold">
-                            <i class="fa-solid fa-file-excel mr-1"></i>Export Excel
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 text-xs no-print" id="hierarchyPaginationBar">
-                    <span id="hierarchyPageInfo" class="font-bold text-slate-600">Page 1</span>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="changeHierarchyPage(-1)" class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg font-bold">Prev</button>
-                        <button type="button" onclick="changeHierarchyPage(1)" class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg font-bold">Next</button>
-                    </div>
-                </div>
-
-                <div class="fast-scroll-box border rounded-xl">
-                    <table id="areaHierarchyTable" class="w-full text-left text-xs">
-                        <thead class="bg-slblue-900 text-white uppercase text-[11px] sticky top-0 z-10">
-                            <tr>
-                                <th class="py-2.5 px-3">Code</th>
-                                <th class="py-2.5 px-3">Cadre</th>
-                                <th class="py-2.5 px-3">Worker Name</th>
-                                <th class="py-2.5 px-3">Parent / Boss</th>
-                                <th class="py-2.5 px-3 text-right">Month Pol</th>
-                                <th class="py-2.5 px-3 text-right">Month FYP</th>
-                                <th class="py-2.5 px-3 text-right">YTD Pol</th>
-                                <th class="py-2.5 px-3 text-right">YTD FYP</th>
-                            </tr>
-                        </thead>
-                        <tbody id="areaHierarchyTbody" class="divide-y divide-slate-200"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- VIEW 2: SSM UNITS -->
-            <section id="view-ssmHierarchy" class="hidden space-y-4">
-                <div class="border-b pb-3">
-                    <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">02. Senior Sales Managers (SSM) Units</h2>
-                    <p class="text-xs text-slate-500">Har SSM ke under aane wale SM aur SR ka business break-up.</p>
-                </div>
-                <div id="ssmCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-            </section>
-
-            <!-- VIEW 3: SM TEAMS -->
-            <section id="view-smHierarchy" class="hidden space-y-4">
-                <div class="border-b pb-3">
-                    <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">03. Sales Managers (SM) Teams</h2>
-                    <p class="text-xs text-slate-500">Har SM ki team aur SRs ki monthly / YTD performance.</p>
-                </div>
-                <div id="smCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-            </section>
-
-            <!-- VIEW 4: SR PERSONAL REPORT -->
-            <section id="view-srPersonal" class="hidden space-y-4">
-                <div class="border-b pb-3">
-                    <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">My Business Report</h2>
-                    <p class="text-xs text-slate-500" id="srPersonalSubtitle">Logged-in worker business &amp; policy summary.</p>
-                </div>
-                <div id="srPersonalSummaryBox" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
-                <div class="fast-scroll-box border rounded-xl">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-slblue-900 text-white uppercase text-[11px] sticky top-0 z-10">
-                            <tr>
-                                <th class="py-2.5 px-3">FPR / Policy No</th>
-                                <th class="py-2.5 px-3">Policy Holder</th>
-                                <th class="py-2.5 px-3">Plan</th>
-                                <th class="py-2.5 px-3">Date</th>
-                                <th class="py-2.5 px-3 text-right">FYP Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody id="srPersonalPoliciesTbody" class="divide-y divide-slate-200"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- VIEW 5: NEW BUSINESS ENTRY -->
-            <section id="view-newBusinessEntry" class="hidden space-y-4">
-                <div class="border-b pb-3">
-                    <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">04. New Business Entry (FPR / Policy)</h2>
-                    <p class="text-xs text-slate-500">Nayi policy entry karein; worker ki monthly aur YTD business khud update ho jayegi.</p>
-                </div>
-
-                <form onsubmit="handleAddPolicyEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-2xl border">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">FPR / Policy No</label>
-                        <input type="text" id="polNoInput" required placeholder="e.g. FPR-7203-101" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-mono font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Policy Holder Name</label>
-                        <input type="text" id="polHolderInput" required placeholder="Policy Holder Name" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold uppercase">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">SR / Worker Code</label>
-                        <select id="polWorkerSelect" required class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold"></select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">FYP Amount (Rs.)</label>
-                        <input type="number" id="polFypInput" required min="1" step="1" placeholder="e.g. 25000" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Plan / Term</label>
-                        <input type="text" id="polPlanInput" value="Whole Life / Endowment" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Entry Month</label>
-                        <select id="polMonthInput" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold">
-                            <option value="JANUARY">JANUARY</option>
-                            <option value="FEBRUARY">FEBRUARY</option>
-                            <option value="MARCH">MARCH</option>
-                            <option value="APRIL">APRIL</option>
-                            <option value="MAY">MAY</option>
-                            <option value="JUNE">JUNE</option>
-                            <option value="JULY">JULY</option>
-                            <option value="AUGUST">AUGUST</option>
-                            <option value="SEPTEMBER">SEPTEMBER</option>
-                            <option value="OCTOBER" selected>OCTOBER</option>
-                            <option value="NOVEMBER">NOVEMBER</option>
-                            <option value="DECEMBER">DECEMBER</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Entry Year</label>
-                        <input type="number" id="polYearInput" value="2026" min="2020" max="2035" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold">
-                    </div>
-                    <div class="flex items-end">
-                        <button type="submit" class="w-full crystal-btn crystal-emerald py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase">
-                            <i class="fa-solid fa-plus-circle mr-1"></i>Save Policy (F10)
-                        </button>
-                    </div>
-                </form>
-            </section>
-
-            <!-- VIEW 6: ADD WORKER -->
-            <section id="view-addWorker" class="hidden space-y-4">
-                <div class="border-b pb-3">
-                    <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">05. Add / Update Field Worker (SSM / SM / SR)</h2>
-                    <p class="text-xs text-slate-500">Naya worker add karein ya mojooda worker ki hierarchy/business adjust karein.</p>
-                </div>
-
-                <form onsubmit="handleAddWorker(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-2xl border">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Worker Code</label>
-                        <input type="text" id="wrkCodeInput" required placeholder="e.g. 972630" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-mono font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Worker Name</label>
-                        <input type="text" id="wrkNameInput" required placeholder="Full Name" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold uppercase">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Cadre</label>
-                        <select id="wrkCadreInput" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold">
-                            <option value="SR">SR</option>
-                            <option value="SM">SM</option>
-                            <option value="SSM">SSM</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Reporting Boss Code</label>
-                        <input type="text" id="wrkBossInput" placeholder="e.g. AM-7203 ya SM Code" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-mono font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Opening Month FYP</label>
-                        <input type="number" id="wrkMonthFypInput" value="0" min="0" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Opening YTD FYP</label>
-                        <input type="number" id="wrkYtdFypInput" value="0" min="0" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Login Password</label>
-                        <input type="text" id="wrkPassInput" value="12345" class="w-full px-3 py-2 bg-white border rounded-xl text-xs font-mono font-bold">
-                    </div>
-                    <div class="flex items-end">
-                        <button type="submit" class="w-full crystal-btn crystal-blue py-2.5 px-4 rounded-xl text-xs font-extrabold uppercase">
-                            <i class="fa-solid fa-user-check mr-1"></i>Save Worker
-                        </button>
-                    </div>
-                </form>
-            </section>
-
-            <!-- VIEW 7: POLICY HOLDER RECORD -->
-            <section id="view-policyHolders" class="hidden space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">06. Policy Holder Register</h2>
-                        <p class="text-xs text-slate-500">Fast paginated policy register — 30 records per page.</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="policySearchInput" oninput="debouncedPolicySearch()" placeholder="Search Policy No, Holder or SR Code..." class="px-3.5 py-2 border rounded-xl text-xs font-bold w-64">
-                        <button type="button" onclick="toggleShowAllPolicies()" id="btnToggleAllPolicies" class="crystal-btn crystal-glass-light px-3 py-2 rounded-xl text-xs font-bold">
-                            Show All
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-2 text-xs no-print" id="policyPaginationBar">
-                    <span id="policyPageInfo" class="font-bold text-slate-600">Page 1</span>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="changePolicyPage(-1)" class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg font-bold">Prev</button>
-                        <button type="button" onclick="changePolicyPage(1)" class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg font-bold">Next</button>
-                    </div>
-                </div>
-
-                <div class="fast-scroll-box border rounded-xl">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-slblue-900 text-white uppercase text-[11px] sticky top-0 z-10">
-                            <tr>
-                                <th class="py-2.5 px-3">Policy / FPR No</th>
-                                <th class="py-2.5 px-3">Policy Holder</th>
-                                <th class="py-2.5 px-3">SR Code</th>
-                                <th class="py-2.5 px-3">Period</th>
-                                <th class="py-2.5 px-3 text-right">FYP (Rs.)</th>
-                                <th class="py-2.5 px-3 text-center no-print">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="policyHoldersTbody" class="divide-y divide-slate-200"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- VIEW 8: PASSWORDS & CLOUD -->
-            <section id="view-adminPasswords" class="hidden space-y-4">
-                <div class="border-b pb-3">
-                    <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">07. Passwords &amp; Google Apps Script Cloud Setup</h2>
-                    <p class="text-xs text-slate-500">Google Apps Script Web App URL configure karein aur worker credentials manage karein.</p>
-                </div>
-
-                <div class="bg-slate-50 p-4 rounded-2xl border space-y-3">
-                    <label class="block text-xs font-black text-slblue-950 uppercase">Google Apps Script Web App URL</label>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="url" id="adminCloudUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3.5 py-2 bg-white border rounded-xl text-xs font-mono">
-                        <button type="button" onclick="saveCloudUrlFromAdmin()" class="crystal-btn crystal-emerald px-4 py-2 rounded-xl text-xs font-bold">Save Cloud URL</button>
-                        <button type="button" onclick="pushAllToCloud()" class="crystal-btn crystal-blue px-4 py-2 rounded-xl text-xs font-bold">Push All to Cloud (F10)</button>
-                    </div>
-                </div>
-
-                <div class="fast-scroll-box border rounded-xl">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-slblue-900 text-white uppercase text-[11px] sticky top-0 z-10">
-                            <tr>
-                                <th class="py-2.5 px-3">Code</th>
-                                <th class="py-2.5 px-3">Name</th>
-                                <th class="py-2.5 px-3">Cadre</th>
-                                <th class="py-2.5 px-3">Email</th>
-                                <th class="py-2.5 px-3">Password</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminUsersTbody" class="divide-y divide-slate-200"></tbody>
-                    </table>
-                </div>
-            </section>
-
-        </div>
-    </main>
-
-    <!-- CLOUD CONFIG MODAL -->
-    <div id="cloudConfigModal" class="hidden fixed inset-0 z-[99998] bg-slate-900/75 flex items-center justify-center p-4">
-        <div class="crystal-card rounded-2xl max-w-lg w-full p-6 space-y-4">
-            <div class="flex items-center justify-between border-b pb-2">
-                <h3 class="text-sm font-black text-slblue-950 uppercase">Google Apps Script Cloud Link Setup</h3>
-                <button type="button" onclick="closeCloudConfigModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <p class="text-xs text-slate-600">Apne Google Apps Script deployment ka <b>Web App URL</b> yahan paste karein taake data Google Sheets / Cloud ke sath sync rahe.</p>
-            <input type="url" id="quickCloudUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 border rounded-xl text-xs font-mono">
-            <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeCloudConfigModal()" class="crystal-btn crystal-glass-light px-4 py-2 rounded-xl text-xs font-bold">Cancel</button>
-                <button type="button" onclick="saveQuickCloudUrl()" class="crystal-btn crystal-emerald px-4 py-2 rounded-xl text-xs font-bold">Save &amp; Sync</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- FOOTER -->
-    <footer class="bg-slblue-950 text-blue-200 text-xs py-3 px-4 text-center no-print border-t border-slblue-800">
-        State Life Insurance Corporation of Pakistan &bull; Area 7203 (Jacobabad) &bull; Larkana Zone
-    </footer>
-
-    <script>
-        const STORAGE_KEYS = {
-            CLOUD_URL: 'sl7203_cloud_url_v1',
-            WORKERS: 'sl7203_workers_v1',
-            POLICIES: 'sl7203_policies_v1',
-            SLIDES: 'sl7203_slides_v1',
-            FILES: 'sl7203_files_v1',
-            SESSION: 'sl7203_session_v1',
-            ACTIVE_TAB: 'sl7203_active_tab_v1'
-        };
-
-        const ADMIN_CREDENTIALS = {
-            id: 'talib7203',
-            pass: 'admin7203',
-            name: 'Talib Hussain (Admin)'
-        };
-
-        const PAGE_SIZE = 30;
-        let liveWorkers = [];
-        let livePolicies = [];
-        let liveSlides = [];
-        let liveFiles = [];
-        let currentSession = null;
-        let currentSlideIndex = 0;
-        let slideTimer = null;
-        let searchDebounceTimer = null;
-        let policySearchTimer = null;
-        let isSyncInProgress = false;
-
-        let activeTabId = 'areaHierarchy';
-        let hierarchyPage = 1;
-        let policyPage = 1;
-        let showAllHierarchy = false;
-        let showAllPolicies = false;
-        let showcaseRenderedOnce = false;
-
-        function getCloudUrl() {
-            return (localStorage.getItem(STORAGE_KEYS.CLOUD_URL) || '').trim();
+    function drawHierarchy() {
+      var q = (document.getElementById('hFilter').value || '').toLowerCase();
+      var html = '', i, w;
+      for (i = 0; i < workers.length; i++) {
+        w = workers[i];
+        if (!q || String(w.code).toLowerCase().indexOf(q) > -1 || String(w.name).toLowerCase().indexOf(q) > -1) {
+          html += '<tr><td>' + w.code + '</td><td>' + w.cadre + '</td><td>' + w.name + '</td><td>' + (w.boss || '-') + '</td><td class="right">' + fmt(w.mFyp) + '</td><td class="right">' + fmt(w.yFyp) + '</td></tr>';
         }
+      }
+      document.getElementById('hBody').innerHTML = html || '<tr><td colspan="6">No records</td></tr>';
+    }
 
-        function setCloudIndicator(status, text) {
-            const dot = document.getElementById('cloudStatusDot');
-            const label = document.getElementById('cloudStatusText');
-            if (label) label.textContent = `Cloud Status: ${text}`;
-            if (!dot) return;
-            dot.className = 'w-2.5 h-2.5 rounded-full';
-            if (status === 'online') dot.classList.add('bg-emerald-400');
-            else if (status === 'syncing') dot.classList.add('bg-sky-400');
-            else dot.classList.add('bg-amber-400');
+    function drawPolicies() {
+      var q = (document.getElementById('pFilter').value || '').toLowerCase();
+      var html = '', i, p;
+      for (i = 0; i < policies.length; i++) {
+        p = policies[i];
+        if (!q || String(p.polNo).toLowerCase().indexOf(q) > -1 || String(p.holder).toLowerCase().indexOf(q) > -1 || String(p.srCode).toLowerCase().indexOf(q) > -1) {
+          html += '<tr><td>' + p.polNo + '</td><td>' + p.holder + '</td><td>' + p.srCode + '</td><td>' + (p.period || '') + '</td><td class="right">' + fmt(p.fyp) + '</td></tr>';
         }
+      }
+      document.getElementById('pBody').innerHTML = html || '<tr><td colspan="5">No records</td></tr>';
+    }
 
-        function showToast(msg, duration = 3000) {
-            const toast = document.getElementById('portalToast');
-            const text = document.getElementById('portalToastText');
-            if (!toast || !text) return;
-            text.textContent = msg;
-            toast.classList.remove('hidden');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => hideToast(), duration);
+    function loadWorkersSelect() {
+      var html = '', i;
+      for (i = 0; i < workers.length; i++) {
+        html += '<option value="' + workers[i].code + '">' + workers[i].code + ' - ' + workers[i].name + '</option>';
+      }
+      document.getElementById('pWorker').innerHTML = html;
+    }
+
+    function createPolicy(e) {
+      e.preventDefault();
+      var polNo = document.getElementById('pNo').value;
+      var holder = document.getElementById('pHolder').value;
+      var srCode = document.getElementById('pWorker').value;
+      var fyp = Number(document.getElementById('pFyp').value) || 0;
+      var period = document.getElementById('pPeriod').value;
+      policies.unshift({ polNo: polNo, holder: holder, srCode: srCode, period: period, fyp: fyp });
+      var i;
+      for (i = 0; i < workers.length; i++) {
+        if (String(workers[i].code) === String(srCode)) {
+          workers[i].mFyp = (Number(workers[i].mFyp) || 0) + fyp;
+          workers[i].yFyp = (Number(workers[i].yFyp) || 0) + fyp;
         }
-
-        function hideToast() {
-            const toast = document.getElementById('portalToast');
-            if (toast) toast.classList.add('hidden');
-        }
-
-        function formatRs(num) {
-            const n = Number(num) || 0;
-            return 'Rs. ' + n.toLocaleString('en-PK');
-        }
-
-        function loadSeedIntoMemory() {
-            const savedWorkers = localStorage.getItem(STORAGE_KEYS.WORKERS);
-            if (savedWorkers) {
-                liveWorkers = JSON.parse(savedWorkers);
-            } else {
-                liveWorkers = [
-                    { code: '972630', name: 'Ameet Kumar', cadre: 'SM', bossCode: 'AM-7203', monthPol: 4, monthFyp: 145000, ytdPol: 28, ytdFyp: 980000, pass: '12345', email: '' },
-                    { code: '5734323', name: 'Deepak Kumar', cadre: 'SR', bossCode: '972630', monthPol: 3, monthFyp: 85000, ytdPol: 19, ytdFyp: 540000, pass: '12345', email: '' },
-                    { code: '720301', name: 'Muhammad Akram', cadre: 'SSM', bossCode: 'AM-7203', monthPol: 6, monthFyp: 220000, ytdPol: 41, ytdFyp: 1450000, pass: '12345', email: '' },
-                    { code: '720302', name: 'Mir Hazar', cadre: 'SR', bossCode: '720301', monthPol: 2, monthFyp: 62000, ytdPol: 15, ytdFyp: 410000, pass: '12345', email: '' },
-                    { code: '720303', name: 'Safiullah', cadre: 'SR', bossCode: '972630', monthPol: 2, monthFyp: 58000, ytdPol: 14, ytdFyp: 390000, pass: '12345', email: '' }
-                ];
-                persistLocalData();
-            }
-
-            const savedPolicies = localStorage.getItem(STORAGE_KEYS.POLICIES);
-            if (savedPolicies) {
-                livePolicies = JSON.parse(savedPolicies);
-            } else {
-                livePolicies = [
-                    { polNo: 'FPR-7203-001', holder: 'Abdul Rehman', srCode: '5734323', month: 'OCTOBER', year: '2026', fyp: 45000, plan: 'Endowment 20 Yr' },
-                    { polNo: 'FPR-7203-002', holder: 'Ghulam Mustafa', srCode: '720302', month: 'OCTOBER', year: '2026', fyp: 32000, plan: 'Shadab Zindagi' }
-                ];
-                persistLocalData();
-            }
-
-            const savedSlides = localStorage.getItem(STORAGE_KEYS.SLIDES);
-            liveSlides = savedSlides ? JSON.parse(savedSlides) : [
-                {
-                    title: 'State Life Area 7203 — Executive Business Portal',
-                    subtitle: 'Jacobabad Sector | Larkana Zone | AM: Dr. Shafi Muhammad Maairi',
-                    image: ''
-                },
-                {
-                    title: 'Fast Paginated View & A4 PDF Reporting',
-                    subtitle: 'Press F10 to Save to Cloud and F9 for Instant A4 PDF Print View',
-                    image: ''
-                }
-            ];
-
-            const savedFiles = localStorage.getItem(STORAGE_KEYS.FILES);
-            liveFiles = savedFiles ? JSON.parse(savedFiles) : [
-                {
-                    id: 'sample-1',
-                    title: 'Area 7203 Monthly Business Circular',
-                    category: 'PDF',
-                    name: 'area-7203-circular.txt',
-                    dataUrl: 'data:text/plain;charset=utf-8,' + encodeURIComponent('State Life Area 7203 (Jacobabad) - Larkana Zone Circular\nAM: Dr. Shafi Muhammad Maairi')
-                }
-            ];
-        }
-
-        function persistLocalData() {
-            localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(liveWorkers));
-            localStorage.setItem(STORAGE_KEYS.POLICIES, JSON.stringify(livePolicies));
-            localStorage.setItem(STORAGE_KEYS.SLIDES, JSON.stringify(liveSlides));
-            localStorage.setItem(STORAGE_KEYS.FILES, JSON.stringify(liveFiles));
-        }
-
-        async function syncFromCloud(showAlert = false) {
-            const url = getCloudUrl();
-            if (!url) {
-                if (liveWorkers.length === 0) loadSeedIntoMemory();
-                setCloudIndicator('offline', livePolicies.length > 0 ? 'Offline Cache Active' : 'No Cloud URL');
-                renderActiveView(true);
-                if (showAlert) showToast('Cloud URL set nahi hai. Local cache data show ho raha hai.');
-                return;
-            }
-
-            isSyncInProgress = true;
-            setCloudIndicator('syncing', 'Syncing with Google Sheet...');
-            try {
-                const res = await fetch(`${url}?action=getAll&_t=${Date.now()}`);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                if (Array.isArray(data.workers) && data.workers.length > 0) liveWorkers = data.workers;
-                if (Array.isArray(data.policies)) livePolicies = data.policies;
-                if (Array.isArray(data.slides) && data.slides.length > 0) liveSlides = data.slides;
-                if (Array.isArray(data.files) && data.files.length > 0) liveFiles = data.files;
-                persistLocalData();
-                setCloudIndicator('online', 'Connected & Synced');
-                renderActiveView(true);
-                if (showAlert) showToast('Google Sheet se live data sync ho gaya!');
-            } catch (err) {
-                if (liveWorkers.length === 0) loadSeedIntoMemory();
-                setCloudIndicator('offline', livePolicies.length > 0 ? `Offline Cache (${err.message})` : `Sync Failed (${err.message})`);
-                renderActiveView(true);
-                if (showAlert) showToast(`Google Sheet se data load nahi ho saka: ${err.message}`);
-            } finally {
-                isSyncInProgress = false;
-            }
-        }
-
-        async function pushAllToCloud(silent = false) {
-            persistLocalData();
-            const url = getCloudUrl();
-            if (!url) {
-                if (!silent) showToast('Data local browser mein save ho gaya.');
-                return;
-            }
-            setCloudIndicator('syncing', 'Pushing to Cloud...');
-            try {
-                await fetch(url, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'saveAll',
-                        workers: liveWorkers,
-                        policies: livePolicies,
-                        slides: liveSlides,
-                        files: liveFiles
-                    })
-                });
-                setCloudIndicator('online', 'Saved to Cloud');
-                if (!silent) showToast('Tamam data cloud par save kar diya gaya!');
-            } catch (err) {
-                setCloudIndicator('offline', 'Cloud Push Error');
-                if (!silent) showToast(`Cloud save mein masla aya: ${err.message}`);
-            }
-        }
-
-        function openCloudConfigModal() {
-            document.getElementById('quickCloudUrl').value = getCloudUrl();
-            document.getElementById('cloudConfigModal').classList.remove('hidden');
-        }
-
-        function closeCloudConfigModal() {
-            document.getElementById('cloudConfigModal').classList.add('hidden');
-        }
-
-        function saveQuickCloudUrl() {
-            const val = document.getElementById('quickCloudUrl').value.trim();
-            localStorage.setItem(STORAGE_KEYS.CLOUD_URL, val);
-            const adminInput = document.getElementById('adminCloudUrlInput');
-            if (adminInput) adminInput.value = val;
-            closeCloudConfigModal();
-            syncFromCloud(true);
-        }
-
-        function saveCloudUrlFromAdmin() {
-            const val = document.getElementById('adminCloudUrlInput').value.trim();
-            localStorage.setItem(STORAGE_KEYS.CLOUD_URL, val);
-            showToast('Cloud Web App URL save ho gaya!');
-            syncFromCloud(true);
-        }
-
-        function isAdmin() {
-            return currentSession && currentSession.role === 'ADMIN';
-        }
-
-        function updateRoleUi() {
-            const badge = document.getElementById('loggedInBadge');
-            const btnLogin = document.getElementById('btnHeaderLogin');
-            const btnLogout = document.getElementById('btnHeaderLogout');
-            const btnPubLogin = document.getElementById('btnPublicAdminLogin');
-            const srTab = document.getElementById('btn-tab-srPersonal');
-
-            document.querySelectorAll('.admin-only').forEach(el => {
-                if (isAdmin()) el.classList.remove('hidden');
-                else el.classList.add('hidden');
-            });
-
-            if (currentSession) {
-                if (badge) {
-                    badge.textContent = `${currentSession.role}: ${currentSession.name}`;
-                    badge.classList.remove('hidden');
-                }
-                if (btnLogin) btnLogin.classList.add('hidden');
-                if (btnLogout) btnLogout.classList.remove('hidden');
-                if (btnPubLogin) btnPubLogin.classList.add('hidden');
-                if (srTab && currentSession.role !== 'ADMIN') srTab.classList.remove('hidden');
-                else if (srTab) srTab.classList.add('hidden');
-            } else {
-                if (badge) badge.classList.add('hidden');
-                if (btnLogin) btnLogin.classList.remove('hidden');
-                if (btnLogout) btnLogout.classList.add('hidden');
-                if (btnPubLogin) btnPubLogin.classList.remove('hidden');
-                if (srTab) srTab.classList.add('hidden');
-            }
-        }
-
-        function openAdminLoginPrompt() {
-            switchAuthTab('login');
-            document.getElementById('loginOverlay').classList.remove('hidden');
-        }
-
-        function closeLoginModal() {
-            document.getElementById('loginOverlay').classList.add('hidden');
-        }
-
-        function switchAuthTab(tab) {
-            ['login', 'signup', 'forgot'].forEach(t => {
-                document.getElementById(`form-${t}`).classList.toggle('hidden', t !== tab);
-                const btn = document.getElementById(`authTab-${t}`);
-                if (t === tab) {
-                    btn.className = 'crystal-btn crystal-blue py-2 rounded-lg text-xs font-bold';
-                } else {
-                    btn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white';
-                }
-            });
-        }
-
-        function handlePortalLogin(e) {
-            e.preventDefault();
-            const userVal = document.getElementById('loginUser').value.trim();
-            const passVal = document.getElementById('loginPass').value;
-            const fb = document.getElementById('loginFeedback');
-
-            if (userVal.toLowerCase() === ADMIN_CREDENTIALS.id && passVal === ADMIN_CREDENTIALS.pass) {
-                currentSession = { role: 'ADMIN', code: ADMIN_CREDENTIALS.id, name: ADMIN_CREDENTIALS.name };
-                localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
-                closeLoginModal();
-                updateRoleUi();
-                switchMainTab('areaHierarchy');
-                showToast('Admin login kamyab ho gaya!');
-                return;
-            }
-
-            const worker = liveWorkers.find(w =>
-                String(w.code).toLowerCase() === userVal.toLowerCase() ||
-                (w.email && w.email.toLowerCase() === userVal.toLowerCase())
-            );
-
-            if (worker && (worker.pass || '12345') === passVal) {
-                currentSession = { role: worker.cadre || 'SR', code: worker.code, name: worker.name };
-                localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentSession));
-                closeLoginModal();
-                updateRoleUi();
-                switchMainTab('srPersonal');
-                showToast(`Welcome ${worker.name}!`);
-            } else {
-                fb.textContent = 'Ghalat ID / Worker Code ya Password!';
-                fb.className = 'text-xs font-bold text-center text-red-600';
-            }
-        }
-
-        function handlePortalSignup(e) {
-            e.preventDefault();
-            const code = document.getElementById('signupCode').value.trim();
-            const role = document.getElementById('signupRole').value;
-            const name = document.getElementById('signupName').value.trim().toUpperCase();
-            const email = document.getElementById('signupEmail').value.trim();
-            const pass = document.getElementById('signupPass').value;
-            const fb = document.getElementById('signupFeedback');
-
-            const existing = liveWorkers.find(w => String(w.code) === code);
-            if (existing) {
-                existing.name = name;
-                existing.cadre = role;
-                existing.email = email;
-                existing.pass = pass;
-            } else {
-                liveWorkers.push({
-                    code, name, cadre: role, bossCode: '', email, pass,
-                    monthPol: 0, monthFyp: 0, ytdPol: 0, ytdFyp: 0
-                });
-            }
-            pushAllToCloud(true);
-            fb.textContent = 'Account create ho gaya! Ab Login tab se login karein.';
-            fb.className = 'text-xs font-bold text-center text-emerald-700';
-        }
-
-        function handleForgotPassword(e) {
-            e.preventDefault();
-            const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
-            const fb = document.getElementById('forgotFeedback');
-            const w = liveWorkers.find(item => (item.email || '').toLowerCase() === email);
-            if (w) {
-                w.pass = '12345';
-                pushAllToCloud(true);
-                fb.textContent = `Password reset ho kar "12345" set ho gaya hai (Code: ${w.code}).`;
-                fb.className = 'text-xs font-bold text-center text-emerald-700';
-            } else {
-                fb.textContent = 'Is email se koi worker account nahi mila.';
-                fb.className = 'text-xs font-bold text-center text-red-600';
-            }
-        }
-
-        function logoutPortal() {
-            currentSession = null;
-            localStorage.removeItem(STORAGE_KEYS.SESSION);
-            updateRoleUi();
-            switchMainTab('ssmHierarchy');
-            showToast('Logout ho gaya.');
-        }
-
-        function switchMainTab(tabId) {
-            const adminTabs = ['areaHierarchy', 'newBusinessEntry', 'addWorker', 'adminPasswords'];
-            if (adminTabs.includes(tabId) && !isAdmin()) {
-                tabId = 'ssmHierarchy';
-            }
-
-            activeTabId = tabId;
-            localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabId);
-            document.querySelectorAll('[id^="view-"]').forEach(sec => sec.classList.add('hidden'));
-            const targetView = document.getElementById(`view-${tabId}`);
-            if (targetView) targetView.classList.remove('hidden');
-
-            document.querySelectorAll('#navTabsContainer button').forEach(btn => {
-                if (btn.id === `btn-tab-${tabId}`) {
-                    btn.className = btn.className.replace('crystal-glass-light', 'crystal-blue');
-                } else if (!btn.className.includes('crystal-glass-light')) {
-                    btn.className = btn.className.replace('crystal-blue', 'crystal-glass-light');
-                }
-            });
-
-            renderActiveTabOnly();
-        }
-
-        function renderRollingBanner() {
-            const track = document.getElementById('rollingSlidesTrack');
-            const dots = document.getElementById('rollingDots');
-            if (!track || !dots || !liveSlides.length) return;
-
-            if (currentSlideIndex >= liveSlides.length) currentSlideIndex = 0;
-            const slide = liveSlides[currentSlideIndex];
-
-            track.innerHTML = `
-                <div class="w-full h-full flex items-center justify-center relative bg-gradient-to-r from-slblue-950 via-slblue-800 to-slblue-900">
-                    ${slide.image ? `<img src="${slide.image}" alt="${slide.title}" class="w-full h-full object-cover opacity-50">` : ''}
-                    <div class="relative z-10 text-center px-6 max-w-2xl">
-                        <h3 class="text-lg sm:text-xl font-black tracking-tight">${slide.title || ''}</h3>
-                        <p class="text-xs sm:text-sm text-blue-100 mt-1 font-medium">${slide.subtitle || ''}</p>
-                    </div>
-                </div>
-            `;
-
-            dots.innerHTML = liveSlides.map((_, idx) => `
-                <button type="button" onclick="goToRollingSlide(${idx})" class="w-2.5 h-2.5 rounded-full ${idx === currentSlideIndex ? 'bg-slgold' : 'bg-white/50'}"></button>
-            `).join('');
-        }
-
-        function nextRollingSlide() {
-            if (!liveSlides.length || document.hidden) return;
-            currentSlideIndex = (currentSlideIndex + 1) % liveSlides.length;
-            renderRollingBanner();
-        }
-
-        function prevRollingSlide() {
-            if (!liveSlides.length) return;
-            currentSlideIndex = (currentSlideIndex - 1 + liveSlides.length) % liveSlides.length;
-            renderRollingBanner();
-        }
-
-        function goToRollingSlide(idx) {
-            currentSlideIndex = idx;
-            renderRollingBanner();
-        }
-
-        function toggleAdminMediaManager() {
-            const panel = document.getElementById('adminMediaManagerPanel');
-            if (panel) panel.classList.toggle('hidden');
-        }
-
-        function handleAddPublicFile(e) {
-            e.preventDefault();
-            if (!isAdmin()) return showToast('Sirf Admin file upload kar sakta hai.');
-            const title = document.getElementById('pubFileTitle').value.trim();
-            const category = document.getElementById('pubFileCategory').value;
-            const file = document.getElementById('pubFileInput').files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function () {
-                liveFiles.unshift({
-                    id: 'file-' + Date.now(),
-                    title,
-                    category,
-                    name: file.name,
-                    dataUrl: reader.result
-                });
-                pushAllToCloud();
-                renderPublicDownloads();
-                e.target.reset();
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function handleAddRollingSlide(e) {
-            e.preventDefault();
-            if (!isAdmin()) return showToast('Sirf Admin slide add kar sakta hai.');
-            const title = document.getElementById('slideTitleInput').value.trim();
-            const subtitle = document.getElementById('slideSubtitleInput').value.trim();
-            const urlVal = document.getElementById('slideImageUrl').value.trim();
-            const file = document.getElementById('slideImageFile').files[0];
-
-            const finishAdd = (imgSrc) => {
-                liveSlides.push({ title, subtitle, image: imgSrc || '' });
-                currentSlideIndex = liveSlides.length - 1;
-                pushAllToCloud();
-                renderRollingBanner();
-                e.target.reset();
-            };
-
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = () => finishAdd(reader.result);
-                reader.readAsDataURL(file);
-            } else {
-                finishAdd(urlVal);
-            }
-        }
-
-        function renderPublicDownloads() {
-            const grid = document.getElementById('publicDownloadsGrid');
-            if (!grid) return;
-            if (!liveFiles.length) {
-                grid.innerHTML = `<p class="text-xs text-slate-500 col-span-full">Abhi koi public file upload nahi hui.</p>`;
-                return;
-            }
-            grid.innerHTML = liveFiles.map(f => `
-                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded bg-slblue-100 text-slblue-900 mb-1">${f.category || 'FILE'}</span>
-                        <p class="text-xs font-extrabold text-slblue-950 truncate">${f.title}</p>
-                        <p class="text-[10px] text-slate-500 truncate">${f.name || ''}</p>
-                    </div>
-                    <a href="${f.dataUrl}" download="${f.name || f.title}" class="crystal-btn crystal-blue px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0">
-                        <i class="fa-solid fa-download mr-1"></i>Download
-                    </a>
-                </div>
-            `).join('');
-        }
-
-        function debouncedHierarchySearch() {
-            clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(runHierarchySearch, 200);
-        }
-
-        function clearHierarchySearch() {
-            const inp = document.getElementById('hierarchySearchInput');
-            const box = document.getElementById('hierarchySearchResultsBox');
-            if (inp) inp.value = '';
-            if (box) {
-                box.innerHTML = '';
-                box.classList.add('hidden');
-            }
-        }
-
-        function runHierarchySearch() {
-            const q = (document.getElementById('hierarchySearchInput').value || '').trim().toLowerCase();
-            const box = document.getElementById('hierarchySearchResultsBox');
-            if (!box) return;
-            if (!q) {
-                box.innerHTML = '';
-                box.classList.add('hidden');
-                return;
-            }
-
-            const matches = [];
-            for (let i = 0; i < liveWorkers.length; i++) {
-                const w = liveWorkers[i];
-                if (
-                    String(w.code).toLowerCase().includes(q) ||
-                    String(w.name).toLowerCase().includes(q) ||
-                    String(w.cadre).toLowerCase().includes(q)
-                ) {
-                    matches.push(w);
-                    if (matches.length >= 20) break;
-                }
-            }
-
-            box.classList.remove('hidden');
-            if (!matches.length) {
-                box.innerHTML = `<p class="text-xs text-slate-500">Koi worker match nahi hua.</p>`;
-                return;
-            }
-
-            box.innerHTML = matches.map(w => `
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border rounded-xl px-3 py-2 text-xs">
-                    <div>
-                        <span class="font-mono font-bold text-slblue-800">${w.code}</span> —
-                        <span class="font-extrabold text-slblue-950">${w.name}</span>
-                        <span class="ml-2 px-2 py-0.5 rounded bg-slblue-100 text-slblue-900 text-[10px] font-bold">${w.cadre}</span>
-                    </div>
-                    <div class="font-bold text-emerald-700">
-                        Month: ${formatRs(w.monthFyp)} | YTD: ${formatRs(w.ytdFyp)}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function updateSummaryCards() {
-            let monthPol = 0, monthFyp = 0, ytdPol = 0, ytdFyp = 0;
-            let ssmCount = 0, smCount = 0, srCount = 0;
-
-            for (let i = 0; i < liveWorkers.length; i++) {
-                const w = liveWorkers[i];
-                monthPol += Number(w.monthPol) || 0;
-                monthFyp += Number(w.monthFyp) || 0;
-                ytdPol += Number(w.ytdPol) || 0;
-                ytdFyp += Number(w.ytdFyp) || 0;
-                if (w.cadre === 'SSM') ssmCount++;
-                else if (w.cadre === 'SM') smCount++;
-                else if (w.cadre === 'SR') srCount++;
-            }
-
-            document.getElementById('statMonthFyp').textContent = formatRs(monthFyp);
-            document.getElementById('statMonthPol').textContent = `${monthPol} Policies`;
-            document.getElementById('statYtdFyp').textContent = formatRs(ytdFyp);
-            document.getElementById('statYtdPol').textContent = `${ytdPol} YTD Policies`;
-            document.getElementById('statCadreCounts').textContent = `${ssmCount} SSM | ${smCount} SM`;
-            document.getElementById('statSrCount').textContent = `${srCount} Sales Representatives (SRs)`;
-        }
-
-        function changeHierarchyPage(delta) {
-            const totalPages = Math.max(1, Math.ceil(liveWorkers.length / PAGE_SIZE));
-            hierarchyPage = Math.min(totalPages, Math.max(1, hierarchyPage + delta));
-            renderAreaHierarchyTable();
-        }
-
-        function toggleShowAllHierarchy() {
-            showAllHierarchy = !showAllHierarchy;
-            document.getElementById('btnToggleAllHierarchy').textContent = showAllHierarchy ? `Paginate (${PAGE_SIZE}/page)` : 'Show All Rows';
-            renderAreaHierarchyTable();
-        }
-
-        function renderAreaHierarchyTable() {
-            const tbody = document.getElementById('areaHierarchyTbody');
-            if (!tbody) return;
-
-            if (!liveWorkers.length) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-500">No worker data available.</td></tr>`;
-                return;
-            }
-
-            const totalPages = Math.max(1, Math.ceil(liveWorkers.length / PAGE_SIZE));
-            if (hierarchyPage > totalPages) hierarchyPage = totalPages;
-
-            const sliceData = showAllHierarchy
-                ? liveWorkers
-                : liveWorkers.slice((hierarchyPage - 1) * PAGE_SIZE, hierarchyPage * PAGE_SIZE);
-
-            document.getElementById('hierarchyPageInfo').textContent = showAllHierarchy
-                ? `Showing All ${liveWorkers.length} Workers`
-                : `Page ${hierarchyPage} of ${totalPages} (Total: ${liveWorkers.length})`;
-
-            const frag = document.createDocumentFragment();
-            for (let i = 0; i < sliceData.length; i++) {
-                const w = sliceData[i];
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50';
-                tr.innerHTML = `
-                    <td class="py-2 px-3 font-mono font-bold text-slblue-800">${w.code}</td>
-                    <td class="py-2 px-3 font-bold">${w.cadre}</td>
-                    <td class="py-2 px-3 font-extrabold text-slblue-950">${w.name}</td>
-                    <td class="py-2 px-3 font-mono text-slate-600">${w.bossCode || 'AM-7203'}</td>
-                    <td class="py-2 px-3 text-right font-bold">${Number(w.monthPol) || 0}</td>
-                    <td class="py-2 px-3 text-right font-extrabold text-slblue-800">${formatRs(w.monthFyp)}</td>
-                    <td class="py-2 px-3 text-right font-bold">${Number(w.ytdPol) || 0}</td>
-                    <td class="py-2 px-3 text-right font-extrabold text-emerald-700">${formatRs(w.ytdFyp)}</td>
-                `;
-                frag.appendChild(tr);
-            }
-            tbody.innerHTML = '';
-            tbody.appendChild(frag);
-        }
-
-        function renderCadreCards(cadre, containerId) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-            const list = liveWorkers.filter(w => w.cadre === cadre);
-            if (!list.length) {
-                container.innerHTML = `<p class="text-xs text-slate-500 col-span-full">Koi ${cadre} record mojood nahi hai.</p>`;
-                return;
-            }
-            container.innerHTML = list.map(w => {
-                const team = liveWorkers.filter(sub => String(sub.bossCode) === String(w.code));
-                return `
-                    <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slblue-900 text-white">${w.cadre} &bull; ${w.code}</span>
-                                <h4 class="text-sm font-black text-slblue-950 mt-1">${w.name}</h4>
-                            </div>
-                            <div class="text-right text-xs">
-                                <p class="font-extrabold text-slblue-800">Month: ${formatRs(w.monthFyp)}</p>
-                                <p class="font-extrabold text-emerald-700">YTD: ${formatRs(w.ytdFyp)}</p>
-                            </div>
-                        </div>
-                        <p class="text-[11px] text-slate-600 font-semibold">Team Members: ${team.length ? team.map(t => `${t.name} (${t.code})`).join(', ') : 'Direct / Individual'}</p>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderSrPersonalView() {
-            if (!currentSession) return;
-            const worker = liveWorkers.find(w => String(w.code) === String(currentSession.code));
-            const policies = livePolicies.filter(p => String(p.srCode) === String(currentSession.code));
-
-            document.getElementById('srPersonalSubtitle').textContent =
-                `${currentSession.name} (${currentSession.code}) — ${currentSession.role}`;
-
-            document.getElementById('srPersonalSummaryBox').innerHTML = `
-                <div class="p-4 rounded-xl bg-blue-50 border">
-                    <p class="text-[11px] font-bold text-slate-500 uppercase">Month FYP</p>
-                    <p class="text-lg font-black text-slblue-900">${formatRs(worker ? worker.monthFyp : 0)}</p>
-                </div>
-                <div class="p-4 rounded-xl bg-emerald-50 border">
-                    <p class="text-[11px] font-bold text-slate-500 uppercase">YTD FYP</p>
-                    <p class="text-lg font-black text-emerald-800">${formatRs(worker ? worker.ytdFyp : 0)}</p>
-                </div>
-                <div class="p-4 rounded-xl bg-amber-50 border">
-                    <p class="text-[11px] font-bold text-slate-500 uppercase">Logged Policies</p>
-                    <p class="text-lg font-black text-amber-900">${policies.length}</p>
-                </div>
-            `;
-
-            const tbody = document.getElementById('srPersonalPoliciesTbody');
-            tbody.innerHTML = policies.length ? policies.map(p => `
-                <tr>
-                    <td class="py-2 px-3 font-mono font-bold">${p.polNo}</td>
-                    <td class="py-2 px-3 font-bold">${p.holder}</td>
-                    <td class="py-2 px-3">${p.plan || '-'}</td>
-                    <td class="py-2 px-3">${p.month || ''} ${p.year || ''}</td>
-                    <td class="py-2 px-3 text-right font-extrabold text-emerald-700">${formatRs(p.fyp)}</td>
-                </tr>
-            `).join('') : `<tr><td colspan="5" class="py-4 text-center text-slate-500">Is worker ke naam koi policy record nahi mili.</td></tr>`;
-        }
-
-        function populateWorkerSelect() {
-            const sel = document.getElementById('polWorkerSelect');
-            if (!sel) return;
-            sel.innerHTML = liveWorkers.map(w =>
-                `<option value="${w.code}">${w.code} — ${w.name} (${w.cadre})</option>`
-            ).join('');
-        }
-
-        function handleAddPolicyEntry(e) {
-            e.preventDefault();
-            if (!isAdmin()) return showToast('Sirf Admin policy entry save kar sakta hai.');
-
-            const polNo = document.getElementById('polNoInput').value.trim();
-            const holder = document.getElementById('polHolderInput').value.trim().toUpperCase();
-            const srCode = document.getElementById('polWorkerSelect').value;
-            const fyp = Number(document.getElementById('polFypInput').value) || 0;
-            const plan = document.getElementById('polPlanInput').value.trim();
-            const month = document.getElementById('polMonthInput').value;
-            const year = document.getElementById('polYearInput').value;
-
-            livePolicies.unshift({ polNo, holder, srCode, fyp, plan, month, year });
-
-            const worker = liveWorkers.find(w => String(w.code) === String(srCode));
-            if (worker) {
-                worker.monthPol = (Number(worker.monthPol) || 0) + 1;
-                worker.monthFyp = (Number(worker.monthFyp) || 0) + fyp;
-                worker.ytdPol = (Number(worker.ytdPol) || 0) + 1;
-                worker.ytdFyp = (Number(worker.ytdFyp) || 0) + fyp;
-            }
-
-            pushAllToCloud();
-            renderActiveView(true);
-            e.target.reset();
-            showToast(`Policy ${polNo} save ho gayi!`);
-        }
-
-        function handleAddWorker(e) {
-            e.preventDefault();
-            if (!isAdmin()) return showToast('Sirf Admin worker add/update kar sakta hai.');
-
-            const code = document.getElementById('wrkCodeInput').value.trim();
-            const name = document.getElementById('wrkNameInput').value.trim().toUpperCase();
-            const cadre = document.getElementById('wrkCadreInput').value;
-            const bossCode = document.getElementById('wrkBossInput').value.trim();
-            const monthFyp = Number(document.getElementById('wrkMonthFypInput').value) || 0;
-            const ytdFyp = Number(document.getElementById('wrkYtdFypInput').value) || 0;
-            const pass = document.getElementById('wrkPassInput').value.trim() || '12345';
-
-            const existing = liveWorkers.find(w => String(w.code) === code);
-            if (existing) {
-                existing.name = name;
-                existing.cadre = cadre;
-                existing.bossCode = bossCode;
-                existing.monthFyp = monthFyp;
-                existing.ytdFyp = ytdFyp;
-                existing.pass = pass;
-            } else {
-                liveWorkers.push({
-                    code, name, cadre, bossCode,
-                    monthPol: monthFyp > 0 ? 1 : 0,
-                    monthFyp,
-                    ytdPol: ytdFyp > 0 ? 1 : 0,
-                    ytdFyp,
-                    pass,
-                    email: ''
-                });
-            }
-
-            pushAllToCloud();
-            renderActiveView(true);
-            e.target.reset();
-            showToast(`Worker ${name} (${code}) save ho gaya!`);
-        }
-
-        function debouncedPolicySearch() {
-            clearTimeout(policySearchTimer);
-            policySearchTimer = setTimeout(() => {
-                policyPage = 1;
-                renderPolicyHoldersTable();
-            }, 200);
-        }
-
-        function changePolicyPage(delta) {
-            const q = (document.getElementById('policySearchInput')?.value || '').trim().toLowerCase();
-            const filteredCount = !q ? livePolicies.length : livePolicies.filter(p =>
-                String(p.polNo).toLowerCase().includes(q) ||
-                String(p.holder).toLowerCase().includes(q) ||
-                String(p.srCode).toLowerCase().includes(q)
-            ).length;
-            const totalPages = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE));
-            policyPage = Math.min(totalPages, Math.max(1, policyPage + delta));
-            renderPolicyHoldersTable();
-        }
-
-        function toggleShowAllPolicies() {
-            showAllPolicies = !showAllPolicies;
-            document.getElementById('btnToggleAllPolicies').textContent = showAllPolicies ? `Paginate (${PAGE_SIZE}/page)` : 'Show All';
-            renderPolicyHoldersTable();
-        }
-
-        function renderPolicyHoldersTable() {
-            const tbody = document.getElementById('policyHoldersTbody');
-            if (!tbody) return;
-            const q = (document.getElementById('policySearchInput')?.value || '').trim().toLowerCase();
-
-            const list = !q ? livePolicies : livePolicies.filter(p =>
-                String(p.polNo).toLowerCase().includes(q) ||
-                String(p.holder).toLowerCase().includes(q) ||
-                String(p.srCode).toLowerCase().includes(q)
-            );
-
-            if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500">Koi policy record nahi mili.</td></tr>`;
-                document.getElementById('policyPageInfo').textContent = 'Page 0 of 0';
-                return;
-            }
-
-            const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
-            if (policyPage > totalPages) policyPage = totalPages;
-
-            const sliceData = showAllPolicies
-                ? list
-                : list.slice((policyPage - 1) * PAGE_SIZE, policyPage * PAGE_SIZE);
-
-            document.getElementById('policyPageInfo').textContent = showAllPolicies
-                ? `Showing All ${list.length} Policies`
-                : `Page ${policyPage} of ${totalPages} (Total: ${list.length})`;
-
-            const frag = document.createDocumentFragment();
-            for (let i = 0; i < sliceData.length; i++) {
-                const p = sliceData[i];
-                const realIdx = livePolicies.indexOf(p);
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50';
-                tr.innerHTML = `
-                    <td class="py-2 px-3 font-mono font-bold text-slblue-800">${p.polNo}</td>
-                    <td class="py-2 px-3 font-extrabold text-slblue-950">${p.holder}</td>
-                    <td class="py-2 px-3 font-mono">${p.srCode}</td>
-                    <td class="py-2 px-3">${p.month || ''} ${p.year || ''}</td>
-                    <td class="py-2 px-3 text-right font-extrabold text-emerald-700">${formatRs(p.fyp)}</td>
-                    <td class="py-2 px-3 text-center no-print">
-                        ${isAdmin() ? `<button type="button" onclick="deletePolicyRecord(${realIdx})" class="text-red-600 hover:underline text-xs font-bold">Delete</button>` : '<span class="text-slate-400">View</span>'}
-                    </td>
-                `;
-                frag.appendChild(tr);
-            }
-            tbody.innerHTML = '';
-            tbody.appendChild(frag);
-        }
-
-        function deletePolicyRecord(idx) {
-            if (!isAdmin() || idx < 0) return;
-            if (!confirm('Kya aap is policy record ko delete karna chahte hain?')) return;
-            livePolicies.splice(idx, 1);
-            pushAllToCloud();
-            renderPolicyHoldersTable();
-            showToast('Policy record delete ho gayi.');
-        }
-
-        function renderAdminPasswordsView() {
-            const urlInput = document.getElementById('adminCloudUrlInput');
-            if (urlInput) urlInput.value = getCloudUrl();
-
-            const tbody = document.getElementById('adminUsersTbody');
-            if (!tbody) return;
-            const frag = document.createDocumentFragment();
-            for (let i = 0; i < liveWorkers.length; i++) {
-                const w = liveWorkers[i];
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="py-2 px-3 font-mono font-bold">${w.code}</td>
-                    <td class="py-2 px-3 font-bold">${w.name}</td>
-                    <td class="py-2 px-3">${w.cadre}</td>
-                    <td class="py-2 px-3">${w.email || '-'}</td>
-                    <td class="py-2 px-3 font-mono">${w.pass || '12345'}</td>
-                `;
-                frag.appendChild(tr);
-            }
-            tbody.innerHTML = '';
-            tbody.appendChild(frag);
-        }
-
-        function exportTableToExcel(tableId, filename) {
-            const table = document.getElementById(tableId);
-            if (!table || typeof XLSX === 'undefined') {
-                return showToast('Excel export library load nahi hui ya table mojood nahi hai.');
-            }
-            const wb = XLSX.utils.table_to_book(table, { sheet: 'Report' });
-            XLSX.writeFile(wb, `${filename}.xlsx`);
-        }
-
-        function triggerPdfPrintView() {
-            const m = document.getElementById('selectedMonthFilter')?.value || '';
-            const y = document.getElementById('selectedYearFilter')?.value || '';
-            const pLabel = document.getElementById('printPeriodLabel');
-            const dLabel = document.getElementById('printDateLabel');
-            if (pLabel) pLabel.textContent = `Period: ${m} ${y}`;
-            if (dLabel) dLabel.textContent = `Printed: ${new Date().toLocaleDateString('en-PK')}`;
-            window.print();
-        }
-
-        function renderActiveTabOnly() {
-            switch (activeTabId) {
-                case 'areaHierarchy':
-                    renderAreaHierarchyTable();
-                    break;
-                case 'ssmHierarchy':
-                    renderCadreCards('SSM', 'ssmCardsContainer');
-                    break;
-                case 'smHierarchy':
-                    renderCadreCards('SM', 'smCardsContainer');
-                    break;
-                case 'srPersonal':
-                    renderSrPersonalView();
-                    break;
-                case 'newBusinessEntry':
-                    populateWorkerSelect();
-                    break;
-                case 'policyHolders':
-                    renderPolicyHoldersTable();
-                    break;
-                case 'adminPasswords':
-                    renderAdminPasswordsView();
-                    break;
-            }
-        }
-
-        function renderActiveView(refreshShowcase = false) {
-            updateSummaryCards();
-            if (!showcaseRenderedOnce || refreshShowcase) {
-                renderRollingBanner();
-                renderPublicDownloads();
-                showcaseRenderedOnce = true;
-            }
-            renderActiveTabOnly();
-        }
-
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'F10') {
-                e.preventDefault();
-                pushAllToCloud(false);
-            } else if (e.key === 'F9') {
-                e.preventDefault();
-                triggerPdfPrintView();
-            }
-        });
-
-        window.addEventListener('DOMContentLoaded', function () {
-            loadSeedIntoMemory();
-            const savedSession = localStorage.getItem(STORAGE_KEYS.SESSION);
-            if (savedSession) {
-                try { currentSession = JSON.parse(savedSession); } catch (_) { currentSession = null; }
-            }
-            updateRoleUi();
-
-            const savedTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
-            switchMainTab(savedTab || (isAdmin() ? 'areaHierarchy' : 'ssmHierarchy'));
-
-            syncFromCloud(false);
-            slideTimer = setInterval(nextRollingSlide, 6000);
-        });
-    </script>
+      }
+      saveData();
+      drawSummary();
+      e.target.reset();
+      openTab('policies');
+    }
+
+    function createWorker(e) {
+      e.preventDefault();
+      var code = document.getElementById('wCode').value;
+      var name = document.getElementById('wName').value;
+      var cadre = document.getElementById('wCadre').value;
+      var boss = document.getElementById('wBoss').value;
+      var mFyp = Number(document.getElementById('wMFyp').value) || 0;
+      var yFyp = Number(document.getElementById('wYFyp').value) || 0;
+      var obj = { code: code, name: name, cadre: cadre, boss: boss, mFyp: mFyp, yFyp: yFyp };
+      var found = -1, i;
+      for (i = 0; i < workers.length; i++) {
+        if (String(workers[i].code) === String(code)) { found = i; break; }
+      }
+      if (found > -1) workers[found] = obj;
+      else workers.push(obj);
+      saveData();
+      drawSummary();
+      e.target.reset();
+      openTab('hierarchy');
+    }
+
+    document.onkeydown = function (e) {
+      if (e.key === 'F10') { e.preventDefault(); saveData(); }
+      if (e.key === 'F9') { e.preventDefault(); window.print(); }
+    };
+
+    drawSummary();
+    drawHierarchy();
+  </script>
 </body>
 </html>

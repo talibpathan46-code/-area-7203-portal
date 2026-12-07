@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>State Life Area 7203 Executive Cloud Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS for direct Excel (.xlsx/.xls/.csv) Import -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-    <!-- Mammoth.js for MS Word (.docx) Import -->
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -26,8 +24,7 @@
     </script>
     <style>
         html, body {
-            scroll-behavior: smooth;
-            -webkit-overflow-scrolling: touch;
+            overflow-anchor: none;
         }
         body {
             font-family: 'Inter', sans-serif;
@@ -40,28 +37,14 @@
         ::-webkit-scrollbar-track { background: #e2e8f0; }
         ::-webkit-scrollbar-thumb { background: #003875; border-radius: 4px; }
 
-        /* ULTRA-FAST GPU CRYSTAL BUTTONS & PANELS (ZERO BLUR LAG ON SCROLL) */
         .crystal-btn {
             position: relative;
-            overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.45);
-            box-shadow: 0 2px 6px rgba(0, 40, 85, 0.14);
-            transition: transform 0.12s ease, filter 0.12s ease;
+            box-shadow: 0 1px 3px rgba(0, 40, 85, 0.12);
             cursor: pointer;
         }
-        .crystal-btn::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 46%;
-            background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.03) 100%);
-            pointer-events: none;
-        }
         .crystal-btn:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.05);
-        }
-        .crystal-btn:active {
-            transform: translateY(0px);
+            filter: brightness(1.04);
         }
         .crystal-blue { background: linear-gradient(135deg, #0052a5 0%, #002855 100%); color: #ffffff; }
         .crystal-emerald { background: linear-gradient(135deg, #059669 0%, #046c4e 100%); color: #ffffff; }
@@ -72,19 +55,22 @@
         .crystal-glass-light {
             background: #ffffff;
             border: 1px solid rgba(0, 56, 117, 0.18);
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
             color: #002855;
         }
         .crystal-card {
             background: #ffffff;
             border: 1px solid #dbe6f2;
-            box-shadow: 0 3px 12px rgba(0, 32, 74, 0.06);
-            contain: layout style;
+            box-shadow: 0 1px 4px rgba(0, 32, 74, 0.05);
+        }
+        .fast-scroll-box {
+            max-height: 460px;
+            overflow-y: auto;
+            overflow-x: auto;
+            transform: translateZ(0);
+            will-change: scroll-position;
         }
         table { border-collapse: collapse; }
-        tbody tr { contain: layout style; }
 
-        /* A4 PDF PRINT STYLING */
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
             body { background: white !important; }
@@ -101,13 +87,13 @@
                 box-shadow: none !important;
                 border: none !important;
             }
+            .fast-scroll-box { max-height: none !important; overflow: visible !important; }
             .print-header { display: block !important; }
             .no-print { display: none !important; }
-            table { font-size: 10px !important; page-break-inside: auto; }
-            tr { page-break-inside: avoid; page-break-after: auto; }
+            table { font-size: 10px !important; }
         }
 
-        #loginOverlay.hidden, #cloudConfigModal.hidden, #workerDetailModal.hidden { display: none !important; }
+        #loginOverlay.hidden, #cloudConfigModal.hidden { display: none !important; }
         #loginOverlay { position: fixed !important; inset: 0 !important; z-index: 99999 !important; }
     </style>
 </head>
@@ -127,7 +113,7 @@
     </div>
 
     <!-- TOAST / MESSAGE BANNER -->
-    <div id="portalToast" class="hidden fixed bottom-5 right-5 z-[999999] max-w-md crystal-card border-l-4 border-slgold rounded-2xl p-4 shadow-2xl no-print">
+    <div id="portalToast" class="hidden fixed bottom-5 right-5 z-[999999] max-w-md crystal-card border-l-4 border-slgold rounded-2xl p-4 shadow-xl no-print">
         <div class="flex items-start justify-between gap-3">
             <p id="portalToastText" class="text-xs font-extrabold text-slblue-950 whitespace-pre-line"></p>
             <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-700 text-xs font-bold"><i class="fa-solid fa-xmark"></i></button>
@@ -141,7 +127,7 @@
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
             <div class="text-center space-y-1.5">
-                <div class="w-16 h-16 rounded-2xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-2xl shadow-lg mx-auto">
+                <div class="w-16 h-16 rounded-2xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-2xl shadow mx-auto">
                     SL
                 </div>
                 <h2 class="text-lg font-black text-slblue-950 tracking-tight">STATE LIFE INSURANCE</h2>
@@ -196,7 +182,7 @@
                     <input type="text" id="signupName" required placeholder="Apna Poora Naam Likhein" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold uppercase outline-none focus:border-slblue-700">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Email Address (Password Recovery Ke Liye)</label>
+                    <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Email Address</label>
                     <input type="email" id="signupEmail" required placeholder="yourname@gmail.com" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold outline-none focus:border-slblue-700">
                 </div>
                 <div>
@@ -227,19 +213,14 @@
                     <span>Reset Password</span>
                 </button>
             </form>
-
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center space-y-1">
-                <p class="text-[11px] text-slate-700 font-bold">Admin Direct Update &bull; SSM / SM / SR Read-Only Access</p>
-                <p class="text-[10px] text-slate-500">Field Workers apne <b>Worker Code</b> aur default password <b>12345</b> (ya apne signup password) se login karein.</p>
-            </div>
         </div>
     </div>
 
     <!-- TOP HEADER -->
-    <header class="bg-gradient-to-r from-slblue-950 via-slblue-900 to-slblue-800 text-white shadow-md border-b border-slblue-950 no-print">
+    <header class="bg-gradient-to-r from-slblue-950 via-slblue-900 to-slblue-800 text-white shadow no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-lg shadow">
+                <div class="w-10 h-10 rounded-xl crystal-gold flex items-center justify-center font-black text-slblue-950 text-lg">
                     SL
                 </div>
                 <div>
@@ -296,10 +277,9 @@
                 </button>
             </div>
 
-            <!-- Month & Year Filter -->
             <div class="flex items-center space-x-2">
                 <label class="text-[11px] font-extrabold text-slate-600 uppercase">Period:</label>
-                <select id="selectedMonthFilter" onchange="renderActiveView()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slblue-800 outline-none focus:border-slblue-600 shadow-sm">
+                <select id="selectedMonthFilter" onchange="renderActiveView()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slblue-800 outline-none focus:border-slblue-600">
                     <option value="JANUARY">JANUARY</option>
                     <option value="FEBRUARY">FEBRUARY</option>
                     <option value="MARCH">MARCH</option>
@@ -313,7 +293,7 @@
                     <option value="NOVEMBER">NOVEMBER</option>
                     <option value="DECEMBER">DECEMBER</option>
                 </select>
-                <select id="selectedYearFilter" onchange="renderActiveView()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slblue-800 outline-none focus:border-slblue-600 shadow-sm">
+                <select id="selectedYearFilter" onchange="renderActiveView()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slblue-800 outline-none focus:border-slblue-600">
                     <option value="2025">2025</option>
                     <option value="2026" selected>2026</option>
                     <option value="2027">2027</option>
@@ -323,12 +303,12 @@
     </nav>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 space-y-5">
 
         <!-- PUBLIC ROLLING BANNER & PUBLIC DOWNLOADS HUB -->
         <section id="publicShowcaseSection" class="space-y-4 no-print">
             <div class="crystal-card rounded-2xl overflow-hidden border border-slblue-200">
-                <div class="relative h-48 sm:h-60 bg-gradient-to-r from-slblue-950 via-slblue-800 to-slblue-900 text-white" id="rollingBannerBox">
+                <div class="relative h-44 sm:h-52 bg-gradient-to-r from-slblue-950 via-slblue-800 to-slblue-900 text-white" id="rollingBannerBox">
                     <div id="rollingSlidesTrack" class="w-full h-full relative"></div>
                     <button type="button" onclick="prevRollingSlide()" aria-label="Previous Slide" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center z-10">
                         <i class="fa-solid fa-chevron-left"></i>
@@ -346,7 +326,7 @@
                         <h3 class="text-sm sm:text-base font-black text-slblue-950 uppercase">
                             <i class="fa-solid fa-cloud-arrow-down text-slblue-700 mr-1.5"></i>Public Downloads — Forms, Images, PNG &amp; PDFs
                         </h3>
-                        <p class="text-[11px] text-slate-500">Har koi baghair login ke Forms, Images, PNG aur PDF files download kar sakta hai. Upload &amp; Manage sirf Admin ke paas hai.</p>
+                        <p class="text-[11px] text-slate-500">Har koi baghair login ke Forms, Images, PNG aur PDF files download kar sakta hai.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btnPublicAdminLogin" onclick="openAdminLoginPrompt()" class="crystal-btn crystal-blue px-3 py-1.5 rounded-xl text-xs font-bold">
@@ -362,7 +342,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <form onsubmit="handleAddPublicFile(event)" class="bg-white p-3.5 rounded-xl border space-y-2.5">
                             <p class="text-xs font-black text-slblue-950 uppercase">Upload Public File (Form / PDF / PNG / Image)</p>
-                            <input type="text" id="pubFileTitle" required placeholder="File Title (e.g. Proposal Form / Circular PDF)" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
+                            <input type="text" id="pubFileTitle" required placeholder="File Title" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
                             <select id="pubFileCategory" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
                                 <option value="FORM">FORM</option>
                                 <option value="PDF">PDF</option>
@@ -375,10 +355,10 @@
 
                         <form onsubmit="handleAddRollingSlide(event)" class="bg-white p-3.5 rounded-xl border space-y-2.5">
                             <p class="text-xs font-black text-slblue-950 uppercase">Add Rolling Picture Slide</p>
-                            <input type="text" id="slideTitleInput" required placeholder="Slide Heading (e.g. Area 7203 Business Campaign)" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
+                            <input type="text" id="slideTitleInput" required placeholder="Slide Heading" class="w-full px-3 py-2 border rounded-lg text-xs font-bold">
                             <input type="text" id="slideSubtitleInput" placeholder="Short Caption / Message" class="w-full px-3 py-2 border rounded-lg text-xs">
                             <input type="file" id="slideImageFile" accept="image/*" class="w-full text-xs">
-                            <input type="url" id="slideImageUrl" placeholder="Or Image URL (optional if file selected)" class="w-full px-3 py-2 border rounded-lg text-xs font-mono">
+                            <input type="url" id="slideImageUrl" placeholder="Or Image URL (optional)" class="w-full px-3 py-2 border rounded-lg text-xs font-mono">
                             <button type="submit" class="crystal-btn crystal-blue px-4 py-2 rounded-lg text-xs font-bold w-full">Add Rolling Slide</button>
                         </form>
                     </div>
@@ -395,7 +375,7 @@
                     <h3 class="text-xs font-black uppercase text-slblue-950">
                         <i class="fa-solid fa-magnifying-glass text-slblue-700 mr-1.5"></i>SSM, SM &amp; SR Search (Name ya Code / ID Se)
                     </h3>
-                    <p class="text-[11px] text-slate-500">Kisi bhi SSM, SM ya SR ka Name ya Code likh kar foran search aur filter karein.</p>
+                    <p class="text-[11px] text-slate-500">Kisi bhi SSM, SM ya SR ka Name ya Code likh kar search karein (top 20 fast results).</p>
                 </div>
                 <div class="flex items-center gap-2 sm:w-96">
                     <input type="text" id="hierarchySearchInput" oninput="debouncedHierarchySearch()" placeholder="Search SSM, SM, SR by Name or Code..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-slblue-700">
@@ -407,46 +387,46 @@
 
         <!-- AM HIERARCHY & BUSINESS SUMMARY CARDS -->
         <div id="businessStatsOverview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
-            <div class="crystal-card p-5 rounded-2xl border-l-4 border-slblue-700">
+            <div class="crystal-card p-4 rounded-2xl border-l-4 border-slblue-700">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-[11px] font-bold uppercase text-slate-500">AM Area For The Month</p>
                         <h3 id="statMonthFyp" class="text-xl font-black text-slblue-800 mt-1">Rs. 0</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-blue text-white flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl crystal-blue text-white flex items-center justify-center">
                         <i class="fa-solid fa-sack-dollar"></i>
                     </div>
                 </div>
                 <p class="text-xs font-bold text-slblue-600 mt-2" id="statMonthPol">0 Policies</p>
             </div>
 
-            <div class="crystal-card p-5 rounded-2xl border-l-4 border-emerald-600">
+            <div class="crystal-card p-4 rounded-2xl border-l-4 border-emerald-600">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-[11px] font-bold uppercase text-slate-500">AM Area Up To Year (YTD)</p>
                         <h3 id="statYtdFyp" class="text-xl font-black text-emerald-700 mt-1">Rs. 0</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-emerald text-white flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl crystal-emerald text-white flex items-center justify-center">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                 </div>
                 <p class="text-xs font-bold text-emerald-700 mt-2" id="statYtdPol">0 YTD Policies</p>
             </div>
 
-            <div class="crystal-card p-5 rounded-2xl border-l-4 border-purple-700">
+            <div class="crystal-card p-4 rounded-2xl border-l-4 border-purple-700">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-[11px] font-bold uppercase text-slate-500">Area 7203 Hierarchy</p>
                         <h3 id="statCadreCounts" class="text-lg font-black text-purple-800 mt-1">0 SSM | 0 SM</h3>
                     </div>
-                    <div class="w-11 h-11 rounded-2xl crystal-purple text-white flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl crystal-purple text-white flex items-center justify-center">
                         <i class="fa-solid fa-sitemap"></i>
                     </div>
                 </div>
                 <p class="text-xs font-bold text-slate-600 mt-2" id="statSrCount">0 Sales Representatives (SRs)</p>
             </div>
 
-            <div class="crystal-card p-5 rounded-2xl flex flex-col justify-center space-y-2">
+            <div class="crystal-card p-4 rounded-2xl flex flex-col justify-center space-y-2">
                 <button type="button" onclick="triggerPdfPrintView()" class="w-full crystal-btn crystal-blue font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2">
                     <i class="fa-solid fa-file-pdf text-sm"></i>
                     <span>PDF Print View (F9)</span>
@@ -458,7 +438,6 @@
         <!-- PRINTABLE CONTAINER WRAPPER -->
         <div id="printContainer" class="crystal-card rounded-2xl p-5 sm:p-6 space-y-6">
 
-            <!-- PRINT HEADER (ONLY VISIBLE ON PRINT) -->
             <div class="print-header hidden border-b-2 border-slblue-950 pb-3 mb-4">
                 <div class="flex items-center justify-between">
                     <div>
@@ -473,22 +452,33 @@
             </div>
 
             <!-- VIEW 1: BUSINESS & AM HIERARCHY -->
-            <section id="view-areaHierarchy" class="space-y-5">
+            <section id="view-areaHierarchy" class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                     <div>
                         <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">01. Area 7203 Business &amp; AM Hierarchy</h2>
-                        <p class="text-xs text-slate-500">SSM units, SM teams, aur SR business summary across Area 7203.</p>
+                        <p class="text-xs text-slate-500">Fast paginated view — scroll lag kam karne ke liye 30 rows per page.</p>
                     </div>
-                    <div class="flex flex-wrap gap-2 no-print">
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button type="button" onclick="toggleShowAllHierarchy()" id="btnToggleAllHierarchy" class="crystal-btn crystal-glass-light px-3 py-2 rounded-xl text-xs font-bold">
+                            Show All Rows
+                        </button>
                         <button type="button" onclick="exportTableToExcel('areaHierarchyTable', 'Area_7203_Business_Report')" class="crystal-btn crystal-emerald px-3 py-2 rounded-xl text-xs font-bold">
                             <i class="fa-solid fa-file-excel mr-1"></i>Export Excel
                         </button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto border rounded-xl">
+                <div class="flex items-center justify-between gap-2 text-xs no-print" id="hierarchyPaginationBar">
+                    <span id="hierarchyPageInfo" class="font-bold text-slate-600">Page 1</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="changeHierarchyPage(-1)" class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg font-bold">Prev</button>
+                        <button type="button" onclick="changeHierarchyPage(1)" class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg font-bold">Next</button>
+                    </div>
+                </div>
+
+                <div class="fast-scroll-box border rounded-xl">
                     <table id="areaHierarchyTable" class="w-full text-left text-xs">
-                        <thead class="bg-slblue-900 text-white uppercase text-[11px]">
+                        <thead class="bg-slblue-900 text-white uppercase text-[11px] sticky top-0 z-10">
                             <tr>
                                 <th class="py-2.5 px-3">Code</th>
                                 <th class="py-2.5 px-3">Cadre</th>
@@ -506,37 +496,33 @@
             </section>
 
             <!-- VIEW 2: SSM UNITS -->
-            <section id="view-ssmHierarchy" class="hidden space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">02. Senior Sales Managers (SSM) Units</h2>
-                        <p class="text-xs text-slate-500">Har SSM ke under aane wale SM aur SR ka business break-up.</p>
-                    </div>
+            <section id="view-ssmHierarchy" class="hidden space-y-4">
+                <div class="border-b pb-3">
+                    <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">02. Senior Sales Managers (SSM) Units</h2>
+                    <p class="text-xs text-slate-500">Har SSM ke under aane wale SM aur SR ka business break-up.</p>
                 </div>
                 <div id="ssmCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
             <!-- VIEW 3: SM TEAMS -->
-            <section id="view-smHierarchy" class="hidden space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">03. Sales Managers (SM) Teams</h2>
-                        <p class="text-xs text-slate-500">Har SM ki team aur SRs ki monthly / YTD performance.</p>
-                    </div>
+            <section id="view-smHierarchy" class="hidden space-y-4">
+                <div class="border-b pb-3">
+                    <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">03. Sales Managers (SM) Teams</h2>
+                    <p class="text-xs text-slate-500">Har SM ki team aur SRs ki monthly / YTD performance.</p>
                 </div>
                 <div id="smCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
             <!-- VIEW 4: SR PERSONAL REPORT -->
-            <section id="view-srPersonal" class="hidden space-y-5">
+            <section id="view-srPersonal" class="hidden space-y-4">
                 <div class="border-b pb-3">
                     <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">My Business Report</h2>
                     <p class="text-xs text-slate-500" id="srPersonalSubtitle">Logged-in worker business &amp; policy summary.</p>
                 </div>
                 <div id="srPersonalSummaryBox" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
-                <div class="overflow-x-auto border rounded-xl">
+                <div class="fast-scroll-box border rounded-xl">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slblue-900 text-white uppercase text-[11px]">
+                        <thead class="bg-slblue-900 text-white uppercase text-[11px] sticky top-0 z-10">
                             <tr>
                                 <th class="py-2.5 px-3">FPR / Policy No</th>
                                 <th class="py-2.5 px-3">Policy Holder</th>
@@ -551,7 +537,7 @@
             </section>
 
             <!-- VIEW 5: NEW BUSINESS ENTRY -->
-            <section id="view-newBusinessEntry" class="hidden space-y-5">
+            <section id="view-newBusinessEntry" class="hidden space-y-4">
                 <div class="border-b pb-3">
                     <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">04. New Business Entry (FPR / Policy)</h2>
                     <p class="text-xs text-slate-500">Nayi policy entry karein; worker ki monthly aur YTD business khud update ho jayegi.</p>
@@ -608,7 +594,7 @@
             </section>
 
             <!-- VIEW 6: ADD WORKER -->
-            <section id="view-addWorker" class="hidden space-y-5">
+            <section id="view-addWorker" class="hidden space-y-4">
                 <div class="border-b pb-3">
                     <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">05. Add / Update Field Worker (SSM / SM / SR)</h2>
                     <p class="text-xs text-slate-500">Naya worker add karein ya mojooda worker ki hierarchy/business adjust karein.</p>
@@ -656,18 +642,31 @@
             </section>
 
             <!-- VIEW 7: POLICY HOLDER RECORD -->
-            <section id="view-policyHolders" class="hidden space-y-5">
+            <section id="view-policyHolders" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                     <div>
                         <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">06. Policy Holder Register</h2>
-                        <p class="text-xs text-slate-500">Tamam darj policies aur FPR records ki search-friendly list.</p>
+                        <p class="text-xs text-slate-500">Fast paginated policy register — 30 records per page.</p>
                     </div>
-                    <input type="text" id="policySearchInput" oninput="renderPolicyHoldersTable()" placeholder="Search Policy No, Holder or SR Code..." class="px-3.5 py-2 border rounded-xl text-xs font-bold w-full sm:w-72">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="policySearchInput" oninput="debouncedPolicySearch()" placeholder="Search Policy No, Holder or SR Code..." class="px-3.5 py-2 border rounded-xl text-xs font-bold w-64">
+                        <button type="button" onclick="toggleShowAllPolicies()" id="btnToggleAllPolicies" class="crystal-btn crystal-glass-light px-3 py-2 rounded-xl text-xs font-bold">
+                            Show All
+                        </button>
+                    </div>
                 </div>
 
-                <div class="overflow-x-auto border rounded-xl">
+                <div class="flex items-center justify-between gap-2 text-xs no-print" id="policyPaginationBar">
+                    <span id="policyPageInfo" class="font-bold text-slate-600">Page 1</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="changePolicyPage(-1)" class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg font-bold">Prev</button>
+                        <button type="button" onclick="changePolicyPage(1)" class="crystal-btn crystal-glass-light px-3 py-1 rounded-lg font-bold">Next</button>
+                    </div>
+                </div>
+
+                <div class="fast-scroll-box border rounded-xl">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slblue-900 text-white uppercase text-[11px]">
+                        <thead class="bg-slblue-900 text-white uppercase text-[11px] sticky top-0 z-10">
                             <tr>
                                 <th class="py-2.5 px-3">Policy / FPR No</th>
                                 <th class="py-2.5 px-3">Policy Holder</th>
@@ -683,7 +682,7 @@
             </section>
 
             <!-- VIEW 8: PASSWORDS & CLOUD -->
-            <section id="view-adminPasswords" class="hidden space-y-5">
+            <section id="view-adminPasswords" class="hidden space-y-4">
                 <div class="border-b pb-3">
                     <h2 class="text-base sm:text-lg font-black text-slblue-950 uppercase">07. Passwords &amp; Google Apps Script Cloud Setup</h2>
                     <p class="text-xs text-slate-500">Google Apps Script Web App URL configure karein aur worker credentials manage karein.</p>
@@ -698,9 +697,9 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto border rounded-xl">
+                <div class="fast-scroll-box border rounded-xl">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-slblue-900 text-white uppercase text-[11px]">
+                        <thead class="bg-slblue-900 text-white uppercase text-[11px] sticky top-0 z-10">
                             <tr>
                                 <th class="py-2.5 px-3">Code</th>
                                 <th class="py-2.5 px-3">Name</th>
@@ -755,6 +754,7 @@
             name: 'Talib Hussain (Admin)'
         };
 
+        const PAGE_SIZE = 30;
         let liveWorkers = [];
         let livePolicies = [];
         let liveSlides = [];
@@ -763,7 +763,15 @@
         let currentSlideIndex = 0;
         let slideTimer = null;
         let searchDebounceTimer = null;
+        let policySearchTimer = null;
         let isSyncInProgress = false;
+
+        let activeTabId = 'areaHierarchy';
+        let hierarchyPage = 1;
+        let policyPage = 1;
+        let showAllHierarchy = false;
+        let showAllPolicies = false;
+        let showcaseRenderedOnce = false;
 
         function getCloudUrl() {
             return (localStorage.getItem(STORAGE_KEYS.CLOUD_URL) || '').trim();
@@ -776,11 +784,11 @@
             if (!dot) return;
             dot.className = 'w-2.5 h-2.5 rounded-full';
             if (status === 'online') dot.classList.add('bg-emerald-400');
-            else if (status === 'syncing') dot.classList.add('bg-sky-400', 'animate-pulse');
+            else if (status === 'syncing') dot.classList.add('bg-sky-400');
             else dot.classList.add('bg-amber-400');
         }
 
-        function showToast(msg, duration = 3500) {
+        function showToast(msg, duration = 3000) {
             const toast = document.getElementById('portalToast');
             const text = document.getElementById('portalToastText');
             if (!toast || !text) return;
@@ -834,7 +842,7 @@
                     image: ''
                 },
                 {
-                    title: 'Live Cloud Sync & A4 PDF Reporting',
+                    title: 'Fast Paginated View & A4 PDF Reporting',
                     subtitle: 'Press F10 to Save to Cloud and F9 for Instant A4 PDF Print View',
                     image: ''
                 }
@@ -864,7 +872,7 @@
             if (!url) {
                 if (liveWorkers.length === 0) loadSeedIntoMemory();
                 setCloudIndicator('offline', livePolicies.length > 0 ? 'Offline Cache Active' : 'No Cloud URL');
-                renderActiveView();
+                renderActiveView(true);
                 if (showAlert) showToast('Cloud URL set nahi hai. Local cache data show ho raha hai.');
                 return;
             }
@@ -881,12 +889,12 @@
                 if (Array.isArray(data.files) && data.files.length > 0) liveFiles = data.files;
                 persistLocalData();
                 setCloudIndicator('online', 'Connected & Synced');
-                renderActiveView();
+                renderActiveView(true);
                 if (showAlert) showToast('Google Sheet se live data sync ho gaya!');
             } catch (err) {
                 if (liveWorkers.length === 0) loadSeedIntoMemory();
                 setCloudIndicator('offline', livePolicies.length > 0 ? `Offline Cache (${err.message})` : `Sync Failed (${err.message})`);
-                renderActiveView();
+                renderActiveView(true);
                 if (showAlert) showToast(`Google Sheet se data load nahi ho saka: ${err.message}`);
             } finally {
                 isSyncInProgress = false;
@@ -897,7 +905,7 @@
             persistLocalData();
             const url = getCloudUrl();
             if (!url) {
-                if (!silent) showToast('Data local browser mein save ho gaya. Cloud URL add karne ke liye "Cloud Link Setup" click karein.');
+                if (!silent) showToast('Data local browser mein save ho gaya.');
                 return;
             }
             setCloudIndicator('syncing', 'Pushing to Cloud...');
@@ -1093,6 +1101,7 @@
                 tabId = 'ssmHierarchy';
             }
 
+            activeTabId = tabId;
             localStorage.setItem(STORAGE_KEYS.ACTIVE_TAB, tabId);
             document.querySelectorAll('[id^="view-"]').forEach(sec => sec.classList.add('hidden'));
             const targetView = document.getElementById(`view-${tabId}`);
@@ -1106,35 +1115,34 @@
                 }
             });
 
-            renderActiveView();
+            renderActiveTabOnly();
         }
 
         function renderRollingBanner() {
             const track = document.getElementById('rollingSlidesTrack');
             const dots = document.getElementById('rollingDots');
-            if (!track || !dots) return;
-            if (!liveSlides.length) return;
+            if (!track || !dots || !liveSlides.length) return;
 
             if (currentSlideIndex >= liveSlides.length) currentSlideIndex = 0;
             const slide = liveSlides[currentSlideIndex];
 
             track.innerHTML = `
                 <div class="w-full h-full flex items-center justify-center relative bg-gradient-to-r from-slblue-950 via-slblue-800 to-slblue-900">
-                    ${slide.image ? `<img src="${slide.image}" alt="${slide.title}" class="w-full h-full object-cover opacity-55">` : ''}
+                    ${slide.image ? `<img src="${slide.image}" alt="${slide.title}" class="w-full h-full object-cover opacity-50">` : ''}
                     <div class="relative z-10 text-center px-6 max-w-2xl">
-                        <h3 class="text-lg sm:text-2xl font-black tracking-tight drop-shadow">${slide.title || ''}</h3>
-                        <p class="text-xs sm:text-sm text-blue-100 mt-1.5 font-medium drop-shadow">${slide.subtitle || ''}</p>
+                        <h3 class="text-lg sm:text-xl font-black tracking-tight">${slide.title || ''}</h3>
+                        <p class="text-xs sm:text-sm text-blue-100 mt-1 font-medium">${slide.subtitle || ''}</p>
                     </div>
                 </div>
             `;
 
             dots.innerHTML = liveSlides.map((_, idx) => `
-                <button type="button" onclick="goToRollingSlide(${idx})" class="w-2.5 h-2.5 rounded-full ${idx === currentSlideIndex ? 'bg-slgold scale-110' : 'bg-white/50'}"></button>
+                <button type="button" onclick="goToRollingSlide(${idx})" class="w-2.5 h-2.5 rounded-full ${idx === currentSlideIndex ? 'bg-slgold' : 'bg-white/50'}"></button>
             `).join('');
         }
 
         function nextRollingSlide() {
-            if (!liveSlides.length) return;
+            if (!liveSlides.length || document.hidden) return;
             currentSlideIndex = (currentSlideIndex + 1) % liveSlides.length;
             renderRollingBanner();
         }
@@ -1160,8 +1168,7 @@
             if (!isAdmin()) return showToast('Sirf Admin file upload kar sakta hai.');
             const title = document.getElementById('pubFileTitle').value.trim();
             const category = document.getElementById('pubFileCategory').value;
-            const fileInput = document.getElementById('pubFileInput');
-            const file = fileInput.files[0];
+            const file = document.getElementById('pubFileInput').files[0];
             if (!file) return;
 
             const reader = new FileReader();
@@ -1228,7 +1235,7 @@
 
         function debouncedHierarchySearch() {
             clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(runHierarchySearch, 150);
+            searchDebounceTimer = setTimeout(runHierarchySearch, 200);
         }
 
         function clearHierarchySearch() {
@@ -1251,11 +1258,18 @@
                 return;
             }
 
-            const matches = liveWorkers.filter(w =>
-                String(w.code).toLowerCase().includes(q) ||
-                String(w.name).toLowerCase().includes(q) ||
-                String(w.cadre).toLowerCase().includes(q)
-            );
+            const matches = [];
+            for (let i = 0; i < liveWorkers.length; i++) {
+                const w = liveWorkers[i];
+                if (
+                    String(w.code).toLowerCase().includes(q) ||
+                    String(w.name).toLowerCase().includes(q) ||
+                    String(w.cadre).toLowerCase().includes(q)
+                ) {
+                    matches.push(w);
+                    if (matches.length >= 20) break;
+                }
+            }
 
             box.classList.remove('hidden');
             if (!matches.length) {
@@ -1278,13 +1292,19 @@
         }
 
         function updateSummaryCards() {
-            const monthPol = liveWorkers.reduce((s, w) => s + (Number(w.monthPol) || 0), 0);
-            const monthFyp = liveWorkers.reduce((s, w) => s + (Number(w.monthFyp) || 0), 0);
-            const ytdPol = liveWorkers.reduce((s, w) => s + (Number(w.ytdPol) || 0), 0);
-            const ytdFyp = liveWorkers.reduce((s, w) => s + (Number(w.ytdFyp) || 0), 0);
-            const ssmCount = liveWorkers.filter(w => w.cadre === 'SSM').length;
-            const smCount = liveWorkers.filter(w => w.cadre === 'SM').length;
-            const srCount = liveWorkers.filter(w => w.cadre === 'SR').length;
+            let monthPol = 0, monthFyp = 0, ytdPol = 0, ytdFyp = 0;
+            let ssmCount = 0, smCount = 0, srCount = 0;
+
+            for (let i = 0; i < liveWorkers.length; i++) {
+                const w = liveWorkers[i];
+                monthPol += Number(w.monthPol) || 0;
+                monthFyp += Number(w.monthFyp) || 0;
+                ytdPol += Number(w.ytdPol) || 0;
+                ytdFyp += Number(w.ytdFyp) || 0;
+                if (w.cadre === 'SSM') ssmCount++;
+                else if (w.cadre === 'SM') smCount++;
+                else if (w.cadre === 'SR') srCount++;
+            }
 
             document.getElementById('statMonthFyp').textContent = formatRs(monthFyp);
             document.getElementById('statMonthPol').textContent = `${monthPol} Policies`;
@@ -1294,25 +1314,57 @@
             document.getElementById('statSrCount').textContent = `${srCount} Sales Representatives (SRs)`;
         }
 
+        function changeHierarchyPage(delta) {
+            const totalPages = Math.max(1, Math.ceil(liveWorkers.length / PAGE_SIZE));
+            hierarchyPage = Math.min(totalPages, Math.max(1, hierarchyPage + delta));
+            renderAreaHierarchyTable();
+        }
+
+        function toggleShowAllHierarchy() {
+            showAllHierarchy = !showAllHierarchy;
+            document.getElementById('btnToggleAllHierarchy').textContent = showAllHierarchy ? `Paginate (${PAGE_SIZE}/page)` : 'Show All Rows';
+            renderAreaHierarchyTable();
+        }
+
         function renderAreaHierarchyTable() {
             const tbody = document.getElementById('areaHierarchyTbody');
             if (!tbody) return;
+
             if (!liveWorkers.length) {
                 tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-500">No worker data available.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = liveWorkers.map(w => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2.5 px-3 font-mono font-bold text-slblue-800">${w.code}</td>
-                    <td class="py-2.5 px-3 font-bold">${w.cadre}</td>
-                    <td class="py-2.5 px-3 font-extrabold text-slblue-950">${w.name}</td>
-                    <td class="py-2.5 px-3 font-mono text-slate-600">${w.bossCode || 'AM-7203'}</td>
-                    <td class="py-2.5 px-3 text-right font-bold">${Number(w.monthPol) || 0}</td>
-                    <td class="py-2.5 px-3 text-right font-extrabold text-slblue-800">${formatRs(w.monthFyp)}</td>
-                    <td class="py-2.5 px-3 text-right font-bold">${Number(w.ytdPol) || 0}</td>
-                    <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${formatRs(w.ytdFyp)}</td>
-                </tr>
-            `).join('');
+
+            const totalPages = Math.max(1, Math.ceil(liveWorkers.length / PAGE_SIZE));
+            if (hierarchyPage > totalPages) hierarchyPage = totalPages;
+
+            const sliceData = showAllHierarchy
+                ? liveWorkers
+                : liveWorkers.slice((hierarchyPage - 1) * PAGE_SIZE, hierarchyPage * PAGE_SIZE);
+
+            document.getElementById('hierarchyPageInfo').textContent = showAllHierarchy
+                ? `Showing All ${liveWorkers.length} Workers`
+                : `Page ${hierarchyPage} of ${totalPages} (Total: ${liveWorkers.length})`;
+
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < sliceData.length; i++) {
+                const w = sliceData[i];
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-2 px-3 font-mono font-bold text-slblue-800">${w.code}</td>
+                    <td class="py-2 px-3 font-bold">${w.cadre}</td>
+                    <td class="py-2 px-3 font-extrabold text-slblue-950">${w.name}</td>
+                    <td class="py-2 px-3 font-mono text-slate-600">${w.bossCode || 'AM-7203'}</td>
+                    <td class="py-2 px-3 text-right font-bold">${Number(w.monthPol) || 0}</td>
+                    <td class="py-2 px-3 text-right font-extrabold text-slblue-800">${formatRs(w.monthFyp)}</td>
+                    <td class="py-2 px-3 text-right font-bold">${Number(w.ytdPol) || 0}</td>
+                    <td class="py-2 px-3 text-right font-extrabold text-emerald-700">${formatRs(w.ytdFyp)}</td>
+                `;
+                frag.appendChild(tr);
+            }
+            tbody.innerHTML = '';
+            tbody.appendChild(frag);
         }
 
         function renderCadreCards(cadre, containerId) {
@@ -1409,7 +1461,7 @@
             }
 
             pushAllToCloud();
-            renderActiveView();
+            renderActiveView(true);
             e.target.reset();
             showToast(`Policy ${polNo} save ho gayi!`);
         }
@@ -1447,9 +1499,35 @@
             }
 
             pushAllToCloud();
-            renderActiveView();
+            renderActiveView(true);
             e.target.reset();
             showToast(`Worker ${name} (${code}) save ho gaya!`);
+        }
+
+        function debouncedPolicySearch() {
+            clearTimeout(policySearchTimer);
+            policySearchTimer = setTimeout(() => {
+                policyPage = 1;
+                renderPolicyHoldersTable();
+            }, 200);
+        }
+
+        function changePolicyPage(delta) {
+            const q = (document.getElementById('policySearchInput')?.value || '').trim().toLowerCase();
+            const filteredCount = !q ? livePolicies.length : livePolicies.filter(p =>
+                String(p.polNo).toLowerCase().includes(q) ||
+                String(p.holder).toLowerCase().includes(q) ||
+                String(p.srCode).toLowerCase().includes(q)
+            ).length;
+            const totalPages = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE));
+            policyPage = Math.min(totalPages, Math.max(1, policyPage + delta));
+            renderPolicyHoldersTable();
+        }
+
+        function toggleShowAllPolicies() {
+            showAllPolicies = !showAllPolicies;
+            document.getElementById('btnToggleAllPolicies').textContent = showAllPolicies ? `Paginate (${PAGE_SIZE}/page)` : 'Show All';
+            renderPolicyHoldersTable();
         }
 
         function renderPolicyHoldersTable() {
@@ -1457,29 +1535,53 @@
             if (!tbody) return;
             const q = (document.getElementById('policySearchInput')?.value || '').trim().toLowerCase();
 
-            const list = livePolicies.filter(p =>
-                !q ||
+            const list = !q ? livePolicies : livePolicies.filter(p =>
                 String(p.polNo).toLowerCase().includes(q) ||
                 String(p.holder).toLowerCase().includes(q) ||
                 String(p.srCode).toLowerCase().includes(q)
             );
 
-            tbody.innerHTML = list.length ? list.map((p, idx) => `
-                <tr class="hover:bg-slate-50">
-                    <td class="py-2.5 px-3 font-mono font-bold text-slblue-800">${p.polNo}</td>
-                    <td class="py-2.5 px-3 font-extrabold text-slblue-950">${p.holder}</td>
-                    <td class="py-2.5 px-3 font-mono">${p.srCode}</td>
-                    <td class="py-2.5 px-3">${p.month || ''} ${p.year || ''}</td>
-                    <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${formatRs(p.fyp)}</td>
-                    <td class="py-2.5 px-3 text-center no-print">
-                        ${isAdmin() ? `<button type="button" onclick="deletePolicyRecord(${idx})" class="text-red-600 hover:underline text-xs font-bold">Delete</button>` : '<span class="text-slate-400">View</span>'}
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500">Koi policy record nahi mili.</td></tr>`;
+                document.getElementById('policyPageInfo').textContent = 'Page 0 of 0';
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+            if (policyPage > totalPages) policyPage = totalPages;
+
+            const sliceData = showAllPolicies
+                ? list
+                : list.slice((policyPage - 1) * PAGE_SIZE, policyPage * PAGE_SIZE);
+
+            document.getElementById('policyPageInfo').textContent = showAllPolicies
+                ? `Showing All ${list.length} Policies`
+                : `Page ${policyPage} of ${totalPages} (Total: ${list.length})`;
+
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < sliceData.length; i++) {
+                const p = sliceData[i];
+                const realIdx = livePolicies.indexOf(p);
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-2 px-3 font-mono font-bold text-slblue-800">${p.polNo}</td>
+                    <td class="py-2 px-3 font-extrabold text-slblue-950">${p.holder}</td>
+                    <td class="py-2 px-3 font-mono">${p.srCode}</td>
+                    <td class="py-2 px-3">${p.month || ''} ${p.year || ''}</td>
+                    <td class="py-2 px-3 text-right font-extrabold text-emerald-700">${formatRs(p.fyp)}</td>
+                    <td class="py-2 px-3 text-center no-print">
+                        ${isAdmin() ? `<button type="button" onclick="deletePolicyRecord(${realIdx})" class="text-red-600 hover:underline text-xs font-bold">Delete</button>` : '<span class="text-slate-400">View</span>'}
                     </td>
-                </tr>
-            `).join('') : `<tr><td colspan="6" class="py-4 text-center text-slate-500">Koi policy record nahi mili.</td></tr>`;
+                `;
+                frag.appendChild(tr);
+            }
+            tbody.innerHTML = '';
+            tbody.appendChild(frag);
         }
 
         function deletePolicyRecord(idx) {
-            if (!isAdmin()) return;
+            if (!isAdmin() || idx < 0) return;
             if (!confirm('Kya aap is policy record ko delete karna chahte hain?')) return;
             livePolicies.splice(idx, 1);
             pushAllToCloud();
@@ -1493,15 +1595,21 @@
 
             const tbody = document.getElementById('adminUsersTbody');
             if (!tbody) return;
-            tbody.innerHTML = liveWorkers.map(w => `
-                <tr>
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < liveWorkers.length; i++) {
+                const w = liveWorkers[i];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
                     <td class="py-2 px-3 font-mono font-bold">${w.code}</td>
                     <td class="py-2 px-3 font-bold">${w.name}</td>
                     <td class="py-2 px-3">${w.cadre}</td>
                     <td class="py-2 px-3">${w.email || '-'}</td>
                     <td class="py-2 px-3 font-mono">${w.pass || '12345'}</td>
-                </tr>
-            `).join('');
+                `;
+                frag.appendChild(tr);
+            }
+            tbody.innerHTML = '';
+            tbody.appendChild(frag);
         }
 
         function exportTableToExcel(tableId, filename) {
@@ -1523,17 +1631,40 @@
             window.print();
         }
 
-        function renderActiveView() {
+        function renderActiveTabOnly() {
+            switch (activeTabId) {
+                case 'areaHierarchy':
+                    renderAreaHierarchyTable();
+                    break;
+                case 'ssmHierarchy':
+                    renderCadreCards('SSM', 'ssmCardsContainer');
+                    break;
+                case 'smHierarchy':
+                    renderCadreCards('SM', 'smCardsContainer');
+                    break;
+                case 'srPersonal':
+                    renderSrPersonalView();
+                    break;
+                case 'newBusinessEntry':
+                    populateWorkerSelect();
+                    break;
+                case 'policyHolders':
+                    renderPolicyHoldersTable();
+                    break;
+                case 'adminPasswords':
+                    renderAdminPasswordsView();
+                    break;
+            }
+        }
+
+        function renderActiveView(refreshShowcase = false) {
             updateSummaryCards();
-            populateWorkerSelect();
-            renderRollingBanner();
-            renderPublicDownloads();
-            renderAreaHierarchyTable();
-            renderCadreCards('SSM', 'ssmCardsContainer');
-            renderCadreCards('SM', 'smCardsContainer');
-            renderSrPersonalView();
-            renderPolicyHoldersTable();
-            renderAdminPasswordsView();
+            if (!showcaseRenderedOnce || refreshShowcase) {
+                renderRollingBanner();
+                renderPublicDownloads();
+                showcaseRenderedOnce = true;
+            }
+            renderActiveTabOnly();
         }
 
         document.addEventListener('keydown', function (e) {
@@ -1558,7 +1689,7 @@
             switchMainTab(savedTab || (isAdmin() ? 'areaHierarchy' : 'ssmHierarchy'));
 
             syncFromCloud(false);
-            slideTimer = setInterval(nextRollingSlide, 5000);
+            slideTimer = setInterval(nextRollingSlide, 6000);
         });
     </script>
 </body>
